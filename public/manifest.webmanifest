@@ -1,0 +1,31 @@
+{
+  "name": "Form \u2014 Your daily rhythm",
+  "short_name": "Form",
+  "description": "Your food, movement, weight and goals, saved on this device. Works offline after setup.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f9f7",
+  "theme_color": "#264f3d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/",
+  "scope": "/",
+  "lang": "en",
+  "categories": [
+    "health",
+    "fitness",
+    "lifestyle"
+  ]
+}
