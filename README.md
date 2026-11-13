@@ -1,4 +1,4 @@
-# Form — Your daily rhythm
+# Cadence — Find your daily rhythm
 
 An iPhone-friendly PWA for food, calories and macros, movement, hydration, weight, and personal goals. The active journal is stored on the current device in IndexedDB. The app shell can be prepared for offline use; backups are encrypted with a passphrase, and Maple sharing is chosen for each summary.
 
@@ -16,11 +16,11 @@ Create a password-protected `.formbackup` file from **Device & backups**, then s
 
 The active local journal itself is not app-level encrypted. Browser storage may be cleared or lost; requesting persistent storage does not replace backups. Backup and restore are explicit actions, not background cloud synchronization.
 
-See [Maple sharing](docs/MAPLE.md). The user selects a date and categories, reviews the text, then chooses an iPhone share destination or copies it to paste into Maple. No journal data is shared merely by opening Form or its Maple screen.
+See [Maple sharing](docs/MAPLE.md). The user selects a date and categories, reviews the text, then chooses an iPhone share destination or copies it to paste into Maple. No journal data is shared merely by opening Cadence or its Maple screen.
 
 ## Hosted compatibility and migration
 
-The Site remains private. Its MCP endpoint advertises only `get_connection_info`; all previous health-reading and health-writing tools fail closed, regardless of native identity or old Form bearer credentials. `/api/state` no longer accepts reads or writes. `/api/integration` no longer issues journal-access credentials.
+The Site remains private. Its MCP endpoint advertises only `get_connection_info`; all previous health-reading and health-writing tools fail closed, regardless of native identity or old Cadence bearer credentials. `/api/state` no longer accepts reads or writes. `/api/integration` no longer issues journal-access credentials.
 
 `POST /api/legacy` provides an authenticated, same-origin, explicit migration path:
 
@@ -63,3 +63,7 @@ npm run build
 - `app/mcp/route.ts`: data-free connection information only.
 
 Photo credits are in `public/images/SOURCES.txt`.
+
+## Cadence branding compatibility
+
+Cadence was formerly named Form. Existing journals, `.formbackup` files, database keys, service-worker protocol markers, and the current app address remain compatible. New backup filenames begin with `cadence-`. The repository keeps its existing URL.

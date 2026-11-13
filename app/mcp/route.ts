@@ -7,12 +7,12 @@ const textResult = (value: unknown) => ({ content: [{ type: "text", text: JSON.s
 const info = {
   mode: "local-only",
   remoteJournalAccess: false,
-  message: "Form stores its journal on the user's device. This server cannot read or change those records. The user can open Form, choose a date and categories, review the summary, and explicitly share or copy it into Maple. No journal is sent automatically.",
-  previousCredentials: "Previously issued Form credentials no longer grant journal access.",
+  message: "Cadence stores its journal on the user's device. This server cannot read or change those records. The user can open Cadence, choose a date and categories, review the summary, and explicitly share or copy it into Maple. No journal is sent automatically.",
+  previousCredentials: "Previously issued Cadence credentials no longer grant journal access.",
 };
 const tools = [{
   name: "get_connection_info",
-  description: "Explain Form's local-only storage and explicit sharing. Does not read any personal data. To review health records, ask the user to share a selected summary from Form.",
+  description: "Explain Cadence's local-only storage and explicit sharing. Does not read any personal data. To review health records, ask the user to share a selected summary from Cadence.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 }];
@@ -58,14 +58,14 @@ export async function POST(request: Request) {
   const rpc = parsed.data;
   if (rpc.id === undefined) return new Response(null, { status: 202, headers: responseHeaders });
   const result = (value: unknown) => Response.json({ jsonrpc: "2.0", id: rpc.id, result: value }, { headers: responseHeaders });
-  if (rpc.method === "server/discover") return result({ supportedVersions, capabilities: { tools: {} }, serverInfo: { name: "Form Health", version: "2.0.0" } });
+  if (rpc.method === "server/discover") return result({ supportedVersions, capabilities: { tools: {} }, serverInfo: { name: "Cadence Health", version: "2.0.0" } });
   if (rpc.method === "initialize") {
     const requested = rpc.params?.protocolVersion;
     return result({
       protocolVersion: typeof requested === "string" && supportedVersions.includes(requested) ? requested : "2025-06-18",
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: "Form Health", version: "2.0.0" },
-      instructions: "Form is local-only. Never claim access to its journal or try legacy health tools. Ask the user to review and explicitly share a summary from Form when they want analysis.",
+      serverInfo: { name: "Cadence Health", version: "2.0.0" },
+      instructions: "Cadence is local-only. Never claim access to its journal or try legacy health tools. Ask the user to review and explicitly share a summary from Cadence when they want analysis.",
     });
   }
   if (rpc.method === "ping") return result({});
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
   if (rpc.method !== "tools/call") return rpcError(rpc.id, -32601, "Method not found.");
   if (typeof rpc.params?.name !== "string") return rpcError(rpc.id, -32602, "A tool name is required.");
   if (rpc.params.name !== "get_connection_info") return result({
-    ...textResult({ error: "Remote journal tools are disabled. Choose and share a summary from the Form app instead.", code: "EXPLICIT_SHARING_REQUIRED", remoteJournalAccess: false }),
+    ...textResult({ error: "Remote journal tools are disabled. Choose and share a summary from the Cadence app instead.", code: "EXPLICIT_SHARING_REQUIRED", remoteJournalAccess: false }),
     isError: true,
   });
   if (!z.object({}).strict().safeParse(rpc.params.arguments ?? {}).success) return rpcError(rpc.id, -32602, "This tool does not accept arguments.");
@@ -83,5 +83,5 @@ export async function POST(request: Request) {
 // There are deliberately no imports of authentication, database, journal, or
 // token helpers in this endpoint. Even older credentials cannot restore access.
 export async function GET() {
-  return Response.json({ error: "Use a JSON-RPC POST request. Form exposes connection information only." }, { status: 405, headers: { ...responseHeaders, Allow: "POST" } });
+  return Response.json({ error: "Use a JSON-RPC POST request. Cadence exposes connection information only." }, { status: 405, headers: { ...responseHeaders, Allow: "POST" } });
 }

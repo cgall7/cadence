@@ -89,7 +89,7 @@ try {
   const expiryDays = (Date.parse(status.data.expiresAt) - Date.now()) / 86_400_000;
   check(expiryDays > 29.9 && expiryDays <= 30, "Credentials expire after thirty days");
   const tokenSummary = await tool("get_summary", { date: "2026-10-29" }, { token: readToken });
-  check(tokenSummary.status === 200 && toolData(tokenSummary).calories.consumed === 500, "Form credential identifies the correct journal without a browser cookie");
+  check(tokenSummary.status === 200 && toolData(tokenSummary).calories.consumed === 500, "Cadence credential identifies the correct journal without a browser cookie");
   const deniedWrite = await tool("log_water", { date: "2026-10-29", amount: 0.25 }, { token: readToken });
   check(deniedWrite.status === 200 && deniedWrite.data.result.isError === true, "Read-only credentials cannot log water");
 

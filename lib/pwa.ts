@@ -54,7 +54,7 @@ function watch(current: ServiceWorkerRegistration) {
     void notify();
     worker.addEventListener('statechange', () => {
       if (worker.state === 'redundant' && !current.active) {
-        lastError = 'Offline preparation did not finish. Open Form online and try again.';
+        lastError = 'Offline preparation did not finish. Open Cadence online and try again.';
       }
       void notify();
     });
@@ -131,7 +131,7 @@ export async function getOfflineStatus(): Promise<OfflineStatus> {
     result.ready = status.ready === true;
     result.version = typeof status.version === 'string' ? status.version : null;
     result.error = typeof status.error === 'string' ? status.error : result.ready ? null : lastError;
-  } catch { result.error = 'Offline readiness could not be verified. Open Form online and try again.'; }
+  } catch { result.error = 'Offline readiness could not be verified. Open Cadence online and try again.'; }
   return result;
 }
 

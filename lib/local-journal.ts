@@ -17,15 +17,15 @@ export class LocalStorageError extends Error {
   constructor(message: string) { super(message); this.name = "LocalStorageError"; }
 }
 export class LocalConflictError extends Error {
-  constructor() { super("Your journal changed in another Form window. Reload the latest version and try that change again."); this.name = "LocalConflictError"; }
+  constructor() { super("Your journal changed in another Cadence window. Reload the latest version and try that change again."); this.name = "LocalConflictError"; }
 }
 
 function storageError(error: unknown): LocalStorageError {
   const name = error && typeof error === "object" && "name" in error ? String(error.name) : "";
   if (name === "QuotaExceededError") return new LocalStorageError("This device is out of storage. Free some space and try again. Your previous journal is unchanged.");
-  if (name === "SecurityError" || name === "InvalidStateError" || name === "NotAllowedError") return new LocalStorageError("Local storage is unavailable in this browser. Open Form in Safari or its Home Screen app and allow website storage.");
-  if (name === "VersionError") return new LocalStorageError("A newer version of Form has used this journal. Update Form before opening it.");
-  return new LocalStorageError("Form could not read or save its local journal. Your previous records have not been replaced. Try reopening the app.");
+  if (name === "SecurityError" || name === "InvalidStateError" || name === "NotAllowedError") return new LocalStorageError("Local storage is unavailable in this browser. Open Cadence in Safari or its Home Screen app and allow website storage.");
+  if (name === "VersionError") return new LocalStorageError("A newer version of Cadence has used this journal. Update Cadence before opening it.");
+  return new LocalStorageError("Cadence could not read or save its local journal. Your previous records have not been replaced. Try reopening the app.");
 }
 function openDatabase(): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") return Promise.reject(new LocalStorageError("This browser does not provide local database storage. Your journal cannot be saved here."));
@@ -38,13 +38,13 @@ function openDatabase(): Promise<IDBDatabase> {
       clearTimeout(timer);
       reject(error);
     };
-    const timer = setTimeout(() => finishError(new LocalStorageError("Opening your journal is taking too long. Close other Form windows and try again.")), OPEN_TIMEOUT);
+    const timer = setTimeout(() => finishError(new LocalStorageError("Opening your journal is taking too long. Close other Cadence windows and try again.")), OPEN_TIMEOUT);
     try { request = indexedDB.open(LOCAL_DATABASE_NAME, LOCAL_DATABASE_VERSION); }
     catch (error) { finishError(storageError(error)); return; }
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE);
     };
-    request.onblocked = () => finishError(new LocalStorageError("Another Form window is blocking a storage update. Close other Form windows and reopen this one."));
+    request.onblocked = () => finishError(new LocalStorageError("Another Cadence window is blocking a storage update. Close other Cadence windows and reopen this one."));
     request.onerror = () => finishError(storageError(request.error));
     request.onsuccess = () => {
       const database = request.result;
@@ -73,7 +73,7 @@ async function readValue(key: string): Promise<unknown> {
     catch (error) { database.close(); reject(storageError(error)); return; }
     let result: unknown;
     let failure: Error | undefined;
-    const timer = setTimeout(() => { failure = new LocalStorageError("Reading your local journal timed out. Reopen Form and try again."); try { transaction.abort(); } catch {} }, TRANSACTION_TIMEOUT);
+    const timer = setTimeout(() => { failure = new LocalStorageError("Reading your local journal timed out. Reopen Cadence and try again."); try { transaction.abort(); } catch {} }, TRANSACTION_TIMEOUT);
     const request = transaction.objectStore(STORE).get(key);
     request.onsuccess = () => { result = request.result; };
     transaction.oncomplete = () => { clearTimeout(timer); database.close(); resolve(result); };
@@ -89,7 +89,7 @@ export async function loadLocalJournal(): Promise<LocalJournalSnapshot> {
 
 /** Validate first, then compare the revision and write in one IndexedDB transaction. */
 async function writeLocalJournal(candidate: HealthState, expectedVersion: number, replaceDamaged = false): Promise<SavedLocalJournal> {
-  if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0 || expectedVersion >= Number.MAX_SAFE_INTEGER) throw new LocalStorageError("The journal revision is invalid. Reopen Form before saving.");
+  if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0 || expectedVersion >= Number.MAX_SAFE_INTEGER) throw new LocalStorageError("The journal revision is invalid. Reopen Cadence before saving.");
   const state = parseJournalState(candidate);
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
@@ -100,7 +100,7 @@ async function writeLocalJournal(candidate: HealthState, expectedVersion: number
     let saved: SavedLocalJournal | undefined;
     let failure: Error | undefined;
     const abort = (error: Error) => { failure = error; try { transaction.abort(); } catch {} };
-    const timer = setTimeout(() => abort(new LocalStorageError("Saving your journal timed out. Reopen Form to check the last saved version.")), TRANSACTION_TIMEOUT);
+    const timer = setTimeout(() => abort(new LocalStorageError("Saving your journal timed out. Reopen Cadence to check the last saved version.")), TRANSACTION_TIMEOUT);
     const read = store.get(JOURNAL_KEY);
     read.onsuccess = () => {
       try {

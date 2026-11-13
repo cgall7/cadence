@@ -49,5 +49,5 @@ export async function POST(request: Request) {
 }
 
 export async function GET() {
-  return Response.json({ error: "Use the explicit import action in Form's Data & privacy screen." }, { status: 405, headers: { ...headers, Allow: "POST" } });
+  return Response.json({ error: "Use the explicit import action in Cadence's Data & privacy screen." }, { status: 405, headers: { ...headers, Allow: "POST" } });
 }

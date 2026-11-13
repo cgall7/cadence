@@ -90,7 +90,7 @@ export function parseJournalState(candidate: unknown): HealthState {
   catch { throw new JournalValidationError("The journal is not a valid JSON document."); }
   if (!serialized) throw new JournalValidationError();
   if (new TextEncoder().encode(serialized).byteLength > MAX_JOURNAL_BYTES) {
-    throw new JournalValidationError("The journal is larger than Form's 20 MB import limit.");
+    throw new JournalValidationError("The journal is larger than Cadence's 20 MB import limit.");
   }
   const result = journalStateSchema.safeParse(candidate);
   if (!result.success) throw new JournalValidationError();

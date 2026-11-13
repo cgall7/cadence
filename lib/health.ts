@@ -108,7 +108,7 @@ export async function readBoundedJson(request: Request, maxBytes = MAX_BODY_BYTE
 export function assertSameOrigin(request: Request, required = true) {
   const origin = request.headers.get("origin");
   if (request.headers.get("sec-fetch-site") === "cross-site" || (required && !origin)) {
-    throw new HealthError("This action must come from the Form app.", 403);
+    throw new HealthError("This action must come from the Cadence app.", 403);
   }
   if (origin && origin !== new URL(request.url).origin) throw new HealthError("Origin is not allowed.", 403);
 }
@@ -147,7 +147,7 @@ export async function mutateWithRetry(
 ): Promise<HealthSnapshot> {
   for (let attempt = 0; attempt < 4; attempt++) {
     const snapshot = await read();
-    if (!snapshot.state) throw new HealthError("Open Form and start your personal journal before logging through MCP.", 409);
+    if (!snapshot.state) throw new HealthError("Open Cadence and start your personal journal before logging through MCP.", 409);
     const updated = healthStateSchema.parse(transform(structuredClone(snapshot.state)));
     try { return await write(updated, snapshot.version); }
     catch (error) {

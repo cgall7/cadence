@@ -1,7 +1,7 @@
 {
-  "name": "Form \u2014 Your daily rhythm",
-  "short_name": "Form",
-  "description": "Your food, movement, weight and goals, saved on this device. Works offline after setup.",
+  "name": "Cadence \u2014 Find your daily rhythm",
+  "short_name": "Cadence",
+  "description": "Find your daily rhythm. Food, movement, weight and goals, saved on this device. Works offline after setup.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f7f9f7",

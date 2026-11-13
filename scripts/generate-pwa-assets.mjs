@@ -23,7 +23,7 @@ async function walk(relative = '') {
 await walk();
 assets.sort();
 if (!assets.some(asset => asset.endsWith('.js')) || !assets.some(asset => asset.endsWith('.css'))) {
-  throw new Error('Build Form before generating its offline worker.');
+  throw new Error('Build Cadence before generating its offline worker.');
 }
 const hash = createHash('sha256').update(template);
 let totalBytes = 0;
@@ -40,11 +40,11 @@ const worker = template.replace("const BUILD = '__FORM_BUILD__';", `const BUILD 
 await writeFile(path.join(client, 'sw.js'), worker);
 const headersPath = path.join(client, '_headers');
 let headers = await readFile(headersPath, 'utf8').catch(() => '');
-const headerStart = '# Form offline headers begin';
-const headerEnd = '# Form offline headers end';
-headers = headers.replace(/\n?# Form offline headers begin\n[\s\S]*?# Form offline headers end\n?/g, '');
+const headerStart = '# Cadence offline headers begin';
+const headerEnd = '# Cadence offline headers end';
+headers = headers.replace(/\n?# Cadence offline headers begin\n[\s\S]*?# Cadence offline headers end\n?/g, '');
 // Remove the unmarked block produced by earlier copies of this script too.
-headers = headers.replace(/\n?# Form updates its worker and install metadata through normal browser checks\.\n\/sw\.js\n  Cache-Control: no-cache\n  Service-Worker-Allowed: \/\n\/manifest\.webmanifest\n  Cache-Control: no-cache\n?/g, '');
+headers = headers.replace(/\n?# Cadence updates its worker and install metadata through normal browser checks\.\n\/sw\.js\n  Cache-Control: no-cache\n  Service-Worker-Allowed: \/\n\/manifest\.webmanifest\n  Cache-Control: no-cache\n?/g, '');
 headers = headers.trimEnd() + `\n${headerStart}\n/sw.js\n  Cache-Control: no-cache\n  Service-Worker-Allowed: /\n/manifest.webmanifest\n  Cache-Control: no-cache\n${headerEnd}\n`;
 await writeFile(headersPath, headers);
-console.log(`Form offline build ${revision}: ${assets.length} assets, ${Math.round(totalBytes / 1024)} KiB; shell prepared on first online visit.`);
+console.log(`Cadence offline build ${revision}: ${assets.length} assets, ${Math.round(totalBytes / 1024)} KiB; shell prepared on first online visit.`);

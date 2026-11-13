@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Form's zero-dependency MCP STDIO bridge for Maple Agent Mode.
+ * Cadence's zero-dependency MCP STDIO bridge for Maple Agent Mode.
  * Credentials are read from the process environment and are never logged.
  * See docs/MAPLE.md. Requires Node.js 22.13 or newer.
  */
@@ -26,10 +26,10 @@ function configuration() {
     && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
     && url.pathname === '/mcp';
   if (url.username || url.password || url.search || url.hash || (url.href !== PRODUCTION_URL && !localAllowed)) {
-    throw new Error('FORM_MCP_URL must be the exact published Form /mcp URL. Local development requires FORM_MCP_ALLOW_LOCAL=1 and a loopback /mcp URL.');
+    throw new Error('FORM_MCP_URL must be the exact published Cadence /mcp URL. Local development requires FORM_MCP_ALLOW_LOCAL=1 and a loopback /mcp URL.');
   }
   if (!/^form_[A-Za-z0-9_-]{20,4090}$/.test(formToken)) {
-    throw new Error('FORM_MCP_TOKEN must be the one-time Form integration token, without a Bearer prefix.');
+    throw new Error('FORM_MCP_TOKEN must be the one-time Cadence integration token, without a Bearer prefix.');
   }
   if (siteToken.length < 16 || siteToken.length > 8192 || /\s|[\x00-\x1f\x7f]/.test(siteToken)) {
     throw new Error('FORM_SITE_ACCESS_TOKEN is invalid; supply only the Site access token, without a Bearer prefix.');
@@ -39,7 +39,7 @@ function configuration() {
 
 let config;
 try { config = configuration(); } catch (error) {
-  process.stderr.write(`Form MCP bridge: ${error.message}\n`);
+  process.stderr.write(`Cadence MCP bridge: ${error.message}\n`);
   process.exit(1);
 }
 
@@ -65,7 +65,7 @@ function rpcError(id, code, message) {
 function stop(message) {
   if (stopping) return;
   stopping = true;
-  if (message) process.stderr.write(`Form MCP bridge: ${message}\n`);
+  if (message) process.stderr.write(`Cadence MCP bridge: ${message}\n`);
   currentController?.abort();
   process.exitCode = 1;
   process.stdin.destroy();
@@ -116,8 +116,8 @@ async function forward(message) {
     if (!response.ok) {
       await response.body?.cancel();
       const reason = response.status === 401 || response.status === 403
-        ? 'Access denied. Check the Form token, its expiry and scope, and the separate Site access token.'
-        : `The Form endpoint returned HTTP ${response.status}.`;
+        ? 'Access denied. Check the Cadence token, its expiry and scope, and the separate Site access token.'
+        : `The Cadence endpoint returned HTTP ${response.status}.`;
       throw new Error(reason);
     }
     if (notification) {
@@ -130,11 +130,11 @@ async function forward(message) {
     }
     let result;
     try { result = JSON.parse(await readBounded(response)); }
-    catch { throw new Error('The Form endpoint did not return a valid bounded JSON response.'); }
+    catch { throw new Error('The Cadence endpoint did not return a valid bounded JSON response.'); }
     const hasResult = result && Object.hasOwn(result, 'result');
     const hasError = result && Object.hasOwn(result, 'error');
     if (!result || Array.isArray(result) || result.jsonrpc !== '2.0' || result.id !== message.id || hasResult === hasError) {
-      throw new Error('The Form endpoint returned an invalid MCP response.');
+      throw new Error('The Cadence endpoint returned an invalid MCP response.');
     }
     if (message.method === 'initialize' && typeof result.result?.protocolVersion === 'string') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(result.result.protocolVersion)) throw new Error('Invalid negotiated MCP version.');
@@ -145,16 +145,16 @@ async function forward(message) {
     if (stopping) return;
     // Never print request bodies, headers, URLs, raw network errors, or credentials.
     const safeMessages = [
-      'Access denied. Check the Form token, its expiry and scope, and the separate Site access token.',
+      'Access denied. Check the Cadence token, its expiry and scope, and the separate Site access token.',
       'Expected a JSON MCP response. Check the endpoint and private Site access.',
-      'The Form endpoint did not return a valid bounded JSON response.',
-      'The Form endpoint returned an invalid MCP response.',
+      'The Cadence endpoint did not return a valid bounded JSON response.',
+      'The Cadence endpoint returned an invalid MCP response.',
       'Invalid negotiated MCP version.',
     ];
-    const detail = controller.signal.aborted ? 'The Form request timed out.'
-      : safeMessages.includes(error.message) || /^The Form endpoint returned HTTP \d{3}\.$/.test(error.message)
-        ? error.message : 'Unable to reach Form. Check connectivity and configuration.';
-    if (notification) process.stderr.write(`Form MCP bridge: ${detail}\n`);
+    const detail = controller.signal.aborted ? 'The Cadence request timed out.'
+      : safeMessages.includes(error.message) || /^The Cadence endpoint returned HTTP \d{3}\.$/.test(error.message)
+        ? error.message : 'Unable to reach Cadence. Check connectivity and configuration.';
+    if (notification) process.stderr.write(`Cadence MCP bridge: ${detail}\n`);
     else await write(rpcError(message.id, -32000, detail));
   } finally {
     clearTimeout(timeout);

@@ -1,4 +1,4 @@
-/* Form's offline shell contains application code only. Journal records belong
+/* Cadence's offline shell contains application code only. Journal records belong
  * exclusively to IndexedDB; API, MCP, authentication and external requests are
  * deliberately outside this worker's cache allowlist. The build replaces the
  * two placeholders below with a content-derived revision and exact asset list. */
@@ -10,7 +10,7 @@ const SHELL = new URL('/', self.location.origin).href;
 const ASSETS = new Set(PRECACHE.map(path => new URL(path, self.location.origin).href));
 const built = BUILD !== '__FORM_BUILD__' && PRECACHE.length > 0;
 // Inline fallback avoids framework canonical redirects for .html asset URLs.
-const OFFLINE_FALLBACK_HTML = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"theme-color\" content=\"#f7f9f7\"><title>Form \u2014 Finish offline setup</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f9f7;color:#3d6044;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}main{padding:32px;max-width:360px}h1{font-size:40px;letter-spacing:-2px;font-weight:550}h2{font-size:22px;font-weight:500}p{font-size:14px;line-height:1.7;color:#77866f}a{display:inline-block;margin-top:15px;padding:12px 18px;background:#456b4d;color:white;text-decoration:none;border-radius:10px}</style></head><body><main><h1>form.</h1><h2>A moment to reconnect.</h2><p>Your local journal stays on this device. Open Form online once to finish downloading the app for offline use.</p><a href=\"/\">Try again</a></main></body></html>\n";
+const OFFLINE_FALLBACK_HTML = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"theme-color\" content=\"#f7f9f7\"><title>Cadence \u2014 Finish offline setup</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f9f7;color:#3d6044;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}main{padding:32px;max-width:360px}h1{font-size:40px;letter-spacing:-2px;font-weight:550}h2{font-size:22px;font-weight:500}p{font-size:14px;line-height:1.7;color:#77866f}a{display:inline-block;margin-top:15px;padding:12px 18px;background:#456b4d;color:white;text-decoration:none;border-radius:10px}</style></head><body><main><h1>cadence</h1><h2>A moment to reconnect.</h2><p>Your local journal stays on this device. Open Cadence online once to finish downloading the app for offline use.</p><a href=\"/\">Try again</a></main></body></html>\n";
 
 function cacheableRequest(request) {
   const url = new URL(request.url);

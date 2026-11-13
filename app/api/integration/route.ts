@@ -11,7 +11,7 @@ export async function GET() {
 
 export async function POST() {
   return Response.json({
-    error: "Remote journal credentials are disabled. Open Form and choose the exact summary you want to share with Maple.",
+    error: "Remote journal credentials are disabled. Open Cadence and choose the exact summary you want to share with Maple.",
     code: "EXPLICIT_SHARING_REQUIRED",
     remoteAccess: false,
   }, { status: 410, headers });

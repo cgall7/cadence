@@ -8,7 +8,7 @@ const headers = {
 
 function localOnly() {
   return Response.json({
-    error: "Form now saves your journal on this device. Refresh Form to use local storage. Existing hosted records can be imported from Data & privacy; automatic account access is disabled.",
+    error: "Cadence now saves your journal on this device. Refresh Cadence to use local storage. Existing hosted records can be imported from Data & privacy; automatic account access is disabled.",
     code: "LOCAL_JOURNAL_REQUIRED",
     remoteAccess: false,
   }, { status: 410, headers });

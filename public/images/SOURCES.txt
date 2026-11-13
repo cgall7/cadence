@@ -1,4 +1,4 @@
-Food photography for Form. All four photo pages identify these images as free to use under the Unsplash License: https://unsplash.com/license
+Food photography for Cadence. All four photo pages identify these images as free to use under the Unsplash License: https://unsplash.com/license
 Downloaded 2026-10-29. Cropped to 560 x 560, JPEG q88 through Unsplash image transforms. No remote image requests are needed at runtime.
 
 avocado-toast.jpg
