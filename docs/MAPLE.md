@@ -1,5 +1,7 @@
 # Sharing with Maple, only when you choose
 
+This guide covers the earlier health journal at `/journal`.
+
 Cadence now stores your journal on this device. It does not synchronize new entries to its hosted database, publish a journal feed, or send records to Maple automatically.
 
 ## Share a selected summary
