@@ -25,7 +25,7 @@ function immutableAsset(url) {
     /^\/_next\/static\/[A-Za-z0-9_./-]+\.(?:js|css|woff2?)$/.test(url.pathname);
 }
 
-function validAsset(response, url) {
+async function validAsset(response, url) {
   if (!response.ok || response.redirected || response.type === 'opaque') return false;
   const actual = new URL(response.url || url);
   if (actual.href !== url) return false;
@@ -35,7 +35,17 @@ function validAsset(response, url) {
   if (path.endsWith('.css')) return type.includes('text/css');
   if (/\.(?:png|jpg|jpeg|webp|svg|ico)$/.test(path)) return type.startsWith('image/');
   if (/\.woff2?$/.test(path)) return /(?:font|octet-stream)/.test(type);
-  if (path.endsWith('.webmanifest')) return /(?:json|manifest)/.test(type);
+  if (path.endsWith('.webmanifest')) {
+    if (/(?:json|manifest)/.test(type)) return true;
+    // Basic static servers sometimes omit the web manifest MIME mapping.
+    if (url !== new URL('/manifest.webmanifest', SHELL).href || !ASSETS.has(url) ||
+        type.split(';')[0].trim() !== 'application/octet-stream') return false;
+    try {
+      const manifest = await response.clone().json();
+      return manifest?.short_name === 'Cadence' && manifest.start_url === '/' &&
+        manifest.scope === '/' && manifest.display === 'standalone';
+    } catch { return false; }
+  }
   return false;
 }
 
@@ -77,7 +87,7 @@ async function prepare() {
       const url = new URL(path, self.location.origin).href;
       if (await cache.match(url)) return;
       const response = await network(new Request(url));
-      if (!validAsset(response, url)) throw new Error('An offline asset was unavailable.');
+      if (!await validAsset(response, url)) throw new Error('An offline asset was unavailable.');
       await cache.put(url, response);
     }));
   }
@@ -176,7 +186,7 @@ self.addEventListener('fetch', event => {
         }
       }
       const response = await network(request);
-      if (ASSETS.has(url.href) && validAsset(response, url.href)) await cache.put(request, response.clone());
+      if (ASSETS.has(url.href) && await validAsset(response, url.href)) await cache.put(request, response.clone());
       return response;
     })());
   }

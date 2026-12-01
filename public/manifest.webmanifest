@@ -1,11 +1,11 @@
 {
   "name": "Cadence \u2014 Find your daily rhythm",
   "short_name": "Cadence",
-  "description": "Find your daily rhythm. Food, movement, weight and goals, saved on this device. Works offline after setup.",
+  "description": "Daily prayer, movement, and family practices through the liturgical year.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f9f7",
-  "theme_color": "#264f3d",
+  "background_color": "#fcfaf7",
+  "theme_color": "#261d30",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -24,8 +24,6 @@
   "scope": "/",
   "lang": "en",
   "categories": [
-    "health",
-    "fitness",
     "lifestyle"
   ]
 }

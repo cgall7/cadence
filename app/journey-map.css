@@ -1,0 +1,245 @@
+.db-shell .journey-map {
+  --map-line: #ffffff24;
+  --map-text: #f3eee4;
+  --map-quiet: #bbb5c3;
+  --map-signal: #ffc27a;
+  border: 1px solid var(--map-line);
+  border-radius: 20px;
+  background: #10131d;
+  color: var(--map-text);
+  color-scheme: dark;
+  overflow: hidden;
+  margin-block: 1rem;
+}
+.db-shell .journey-map button {
+  min-height: 44px;
+  color: var(--map-text);
+  border: 1px solid var(--map-line);
+  border-radius: 9px;
+  background: #ffffff08;
+  font-size: .875rem;
+}
+.db-shell .journey-map button[disabled] { opacity: .35; }
+.db-shell .journey-map :is(.journey-year, .journey-week) {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem;
+  text-align: center;
+}
+.db-shell .journey-map :is(.journey-year,.journey-week) button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.db-shell .journey-map :is(h2,p) { margin: 0; font-size: .875rem; color: inherit; }
+.journey-trail {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 3 / 2;
+  background: #252235 url('/images/journey-nativity-map.webp') center / 100% 100% no-repeat;
+}
+.journey-trail canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+  mix-blend-mode: screen;
+}
+.journey-trail canvas[data-traveling] { visibility: visible; }
+.db-shell .journey-trail button {
+  position:absolute; transform:translate(-50%,-50%); width:44px; min-height:44px;
+  display:grid; place-items:center; padding:0; background:none; border:0;
+}
+.journey-trail button span {
+  display:grid; place-items:center; width:25px; height:25px; border:1px solid #f5dab1;
+  border-radius:50%; background:#201a2be8; color:#fff0d8; font-size:.76rem; font-weight:750;
+  box-shadow:0 2px 8px #100b19;
+}
+.journey-trail button[aria-pressed=true] span { background:#ffce8c; color:#21170c; box-shadow:0 0 0 3px #ffce8c66,0 0 18px #ffb454; }
+.db-shell .journey-season-caption {
+  padding:.85rem .85rem .45rem; color:#fff; font-size:1.32rem; font-weight:750;
+}
+.journey-season-caption small,.journey-destination small { display:block; color:var(--map-quiet); font-size:.78rem; font-weight:500; }
+.journey-days { display:grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .24rem; padding: 0 .75rem .75rem; }
+.db-shell .journey-days button { padding: 0; position: relative; font-variant-numeric: tabular-nums; }
+.journey-destination,.journey-links {
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.55rem;
+  padding:.75rem; border-top:1px solid var(--map-line);
+}
+.db-shell .journey-destination button { display:flex; align-items:center; gap:.35rem; border-color:var(--map-signal); color:var(--map-signal); }
+.journey-links label { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; font-size:.875rem; }
+
+
+.db-shell .journey-destination button { background:var(--map-signal); color:#21170c; padding-inline:1rem; font-weight:750; }
+
+.journey-trail { image-rendering: pixelated; }
+.journey-trail button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #91e6d4;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.journey-map-key {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: .9rem;
+  row-gap: .3rem;
+  padding: .45rem .65rem .75rem;
+  color: var(--map-quiet);
+  font-size: .72rem;
+}
+.journey-map-key span { display: inline-flex; align-items: center; gap: .25rem; }
+.journey-chapter { margin: 0 .75rem; border: 1px solid var(--map-line); border-radius: 12px; overflow: hidden; }
+.journey-chapter-frame {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  background-color: #252235;
+  background-position: center;
+  background-size: cover;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+.journey-chapter-art { position: absolute; inset: 0; }
+.journey-chapter-art, .journey-chapter-art img { width: 100%; height: 100%; }
+.journey-chapter-art img { display: block; object-fit: cover; opacity: 0; }
+.journey-chapter-art img[data-ready=true] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey-chapter-art img { transition: opacity 200ms ease-out; }
+}
+.db-shell .journey-season-caption { margin: 0; padding: .6rem .75rem; }
+.db-shell .journey-days button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .1rem;
+  min-height: max(52px, 3.25rem);
+  line-height: 1.05;
+}
+.journey-days button small { font-size: .62rem; }
+.journey-days button > span { height: 12px; }
+.db-shell .journey-days button[aria-current=date] {
+  color: var(--map-text);
+  background: #ffffff08;
+  border-color: #91e6d4;
+}
+.db-shell .journey-days button[aria-pressed=true] { color: #21170c; background: var(--map-signal); }
+.db-shell .journey-days button[aria-current=date][aria-pressed=true] { box-shadow: inset 0 0 0 1px #91e6d4; }
+.db-shell .journey-days button small { color: inherit; }
+
+/* Keep the landscape and its controls in one coordinate space at every width. */
+.db-shell .journey-map {
+  margin: 0 calc(-1 * var(--gutter)) 1.5rem;
+  border: 0;
+  border-radius: 0 0 24px 24px;
+  background: #20212b;
+}
+.journey-mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: max(1rem,env(safe-area-inset-top)) var(--gutter) .75rem;
+  background: linear-gradient(165deg,#231e35,#403458 72%,#57426e);
+}
+.db-shell .journey-mast .db-header-copy > p { margin: 0 0 .45rem; }
+.db-shell .journey-mast h1 { color: #fff; font-size: clamp(2.5rem,7vw,4rem); font-weight: 580; }
+.db-shell .journey-mast .journey-year {
+  display: flex; gap: 0; padding: 0;
+  border-radius: 60px; background: #211e31cf;
+  border: 1px solid #bba1d151;
+}
+.db-shell .journey-year h2 { font-size: .9rem; font-variant-numeric: tabular-nums; font-weight: 650; }
+.db-shell .journey-mast .journey-year button { width: 44px; background: transparent; border: 0; border-radius: 50%; }
+.journey-trail { aspect-ratio: 3/2; }
+.journey-chapter {
+  position: relative;
+  width: clamp(9rem, 46vw, 13rem);
+  max-width: min(65%, 16rem);
+  margin: clamp(-6rem,-15vw,-3rem) auto .4rem var(--gutter);
+  overflow: hidden;
+  background: #262232;
+  border: 1px solid #ad94ba88;
+  border-radius: 17px;
+  box-shadow: 0 5px 16px #100d2166;
+  pointer-events: none;
+}
+.journey-chapter-frame { width: 100%; aspect-ratio: 3.7; }
+.db-shell .journey-season-caption { font-size: 1.25rem; font-weight: 620; letter-spacing: -.035em; padding: .5rem .75rem .65rem; }
+.journey-season-caption small { margin-top: .18rem; letter-spacing: 0; }
+.journey-map-key { justify-content: start; padding-inline: var(--gutter); }
+.db-shell .journey-week { padding-inline: var(--gutter); border-top: 1px solid var(--map-line); }
+.db-shell .journey-week button { border-radius: 50%; }
+.journey-days, .journey-links, .journey-destination { padding-inline: var(--gutter); }
+.journey-destination { padding-block: 1rem; }
+.journey-map-controls { display: flex; align-items: center; gap: .45rem; }
+.db-shell .journey-map .journey-scale {
+  display: grid; place-items: center; width: 44px; border-radius: 50%;
+  color: #f8eedf; background: #211e31cf; border-color: #bba1d151;
+}
+.journey-viewport { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: #88769b #262232; }
+.journey-map[data-enlarged=true] .journey-trail { width: max(155%, min(120svh, 850px)); }
+.journey-map[data-enlarged=true] .journey-chapter {
+  display: flex; align-items: center; width: fit-content;
+  max-width: calc(100% - 2 * var(--gutter)); margin-top: .65rem;
+}
+.journey-map[data-enlarged=true] .journey-chapter-frame { width: 4.25rem; aspect-ratio: 1.25; align-self: stretch; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey-chapter[data-date-direction] { animation: db-disclosure-enter 240ms ease-out both; }
+}
+
+.journey-mast .journey-year-range {
+  flex-basis: 100%;
+  font-size: .78rem;
+  color: #e0d6e9;
+  font-variant-numeric: tabular-nums;
+}
+.journey-trail button[data-landmark] span {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  transform: rotate(45deg);
+}
+.journey-trail button[data-landmark] svg { transform: rotate(-45deg); }
+.journey-chapter-art[data-art=michael] img { object-position: center top; }
+.db-shell p.journey-calendar-note {
+  margin: 0;
+  padding: .15rem var(--gutter) .9rem;
+  color: #ded7e4;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.journey-destination .journey-observance { max-width: 30ch; margin-block: .25rem; color: #f4d6ab; }
+
+.journey-plan {
+  margin: 0 var(--gutter) 1rem;
+  padding: 1rem;
+  border: 1px solid #ffffff25;
+  border-radius: 16px;
+  background: #282732;
+}
+.journey-plan h3 { margin: 0; font-size: 1.1rem; }
+.journey-plan ul { margin: .75rem 0; padding: 0; list-style: none; }
+.journey-plan li { padding: .6rem 0; overflow-wrap: anywhere; }
+.journey-plan li + li { border-top: 1px solid #ffffff20; }
+.journey-plan small { display: block; color: #d5c4ac; font-size: .8rem; }
+.db-shell .journey-plan li p { margin-top: .25rem; font-size: 1rem; line-height: 1.45; }
+.db-shell .journey-plan .plan-primary {
+  padding: .55rem 1.1rem; border: 0; border-radius: 24px; background: #ffce8c; color: #21170c; font-weight: 650;
+}
+.db-shell .journey-plan .plan-link {
+  padding: .4rem .2rem; background: transparent; border: 0; color: #e4d6e9; text-decoration: underline; text-underline-offset: .2em;
+}
+.journey-plan form { margin-top: .65rem; }
+.journey-plan form label { font-weight: 600; }
+.journey-plan textarea { display: block; box-sizing: border-box; width: 100%; margin: .4rem 0; padding: .6rem; font: inherit; }
+.journey-plan .plan-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.journey-plan .plan-toggle { display: block; }
+.journey-plan .plan-status:not(:empty) { margin-top: .25rem; font-size: .875rem; }

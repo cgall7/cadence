@@ -1,2 +1,5 @@
-import FormApp from './form-app';
-export default function Page(){return <FormApp/>}
+import Daybook from './daybook';
+
+export default function Page() {
+  return <Daybook />;
+}

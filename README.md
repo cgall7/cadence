@@ -1,4 +1,10 @@
-# Cadence — Find your daily rhythm
+# Cadence
+
+Cadence is a liturgical daybook for iPhone. Open Today to check off prayer, movement, reading, and family commitments. The Advent 2026 program runs November 29 through December 24 in America/New_York. Calendar opens any date, Training shows a daily movement challenge to check off, and Progress summarizes the season. Add personal commitments with their own start and end dates under Progress.
+
+Advent entries and seasonal routines stay in local browser storage. Device, backups and observances exports a readable JSON file for transfer or recovery. The earlier food and movement journal keeps its separate IndexedDB store and encrypted backups at /journal. See [iPhone setup](docs/IPHONE.md).
+
+## Previous health journal
 
 An iPhone-friendly PWA for food, calories and macros, movement, hydration, weight, and personal goals. The active journal is stored on the current device in IndexedDB. The app shell can be prepared for offline use; backups are encrypted with a passphrase, and Maple sharing is chosen for each summary.
 
@@ -46,7 +52,7 @@ The portable starter's local sign-in uses a separate test identity. Local data i
 
 ```sh
 npx tsc --noEmit
-node --experimental-strip-types --test tests/health.test.ts tests/privacy-mode.test.ts tests/local-backup.test.ts tests/form-data.test.ts tests/pwa.test.mjs tests/legacy-migration.test.ts
+node --experimental-strip-types --test tests/*.test.ts tests/*.test.mjs
 npm run build
 ```
 

@@ -1,0 +1,90 @@
+@media (prefers-reduced-motion: no-preference) {
+  .db-shell [data-date-direction="next"] {
+    --db-date-offset: 8px;
+  }
+
+  .db-shell [data-date-direction="previous"] {
+    --db-date-offset: -8px;
+  }
+
+  .db-shell :is(.db-header-copy > p, .db-header-art, .db-calendar-day, .db-training)[data-date-direction] {
+    animation: db-date-enter 230ms cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  .db-shell .db-group-content:not([hidden]) {
+    animation: db-disclosure-enter 210ms cubic-bezier(.2, .7, .2, 1) both;
+  }
+}
+
+@keyframes db-date-enter {
+  from { opacity: .45; transform: translateX(var(--db-date-offset)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes db-disclosure-enter {
+  from { opacity: .35; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.db-shell .db-tab-highlight {
+  transform: translateX(calc(var(--db-tab-index) * (100% + 3px)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .db-shell .db-tab-highlight {
+    transition: transform 330ms cubic-bezier(.22, 1.12, .37, 1);
+  }
+
+  .db-tab-surface[data-travel] {
+    transform-origin: 35% center;
+    animation: db-tab-stretch 330ms ease-out;
+  }
+  .db-tab-surface[data-travel="back"] { transform-origin: 65% center; }
+
+  .db-row input:checked[data-landing]::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: db-check-ring 440ms ease-out both;
+  }
+
+  .db-shell :is(.journey-chapter-art, .journey-days)[data-date-direction] {
+    animation: db-date-enter 260ms cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  .db-shell .db-workout-log:not([hidden]) {
+    animation: db-disclosure-enter 240ms cubic-bezier(.2, .7, .2, 1) both;
+  }
+  .db-workout-chevron { transition: transform 230ms cubic-bezier(.25,.85,.3,1.12); }
+
+  .db-shell button.db-activity-day[data-recorded] {
+    animation: db-day-arrival 420ms cubic-bezier(.22,.8,.3,1.15) both;
+  }
+
+  .db-shell .db-activity-day[data-recorded]:active strong {
+    transform: scale(.86);
+  }
+
+  .db-shell .db-activity-day[data-recorded] strong {
+    transition: transform 160ms cubic-bezier(.2, .7, .2, 1);
+  }
+}
+
+@keyframes db-tab-stretch {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.14, .92); }
+  72% { transform: scale(.985, 1.015); }
+}
+
+@keyframes db-check-ring {
+  from { transform: scale(.9); opacity: .95; }
+  to { transform: scale(1.85); opacity: 0; }
+}
+
+@keyframes db-day-arrival {
+  from { opacity: .5; translate: 0 5px; }
+  to { opacity: 1; translate: 0; }
+}

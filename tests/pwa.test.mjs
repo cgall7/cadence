@@ -139,8 +139,24 @@ test('redirected auth and sign-in HTML cannot become a saved shell or script', a
   fixture.html = '<html><h1>Sign in to continue</h1></html>';
   await assert.rejects(fixture.event('install'), /Sign in online/);
   assert.equal(fixture.stores.has(prefix + 'one'), false);
-  assert.equal(fixture.evaluate(`validAsset(new Response('<html>Sign in</html>', {headers: {'Content-Type': 'text/html'}}), '${origin + assets[0]}')`), false);
+  assert.equal(await fixture.evaluate(`validAsset(new Response('<html>Sign in</html>', {headers: {'Content-Type': 'text/html'}}), '${origin + assets[0]}')`), false);
   assert.equal(await fixture.evaluate(`validShell(new Response(${JSON.stringify(shell.replace('app-one.js', 'app-unknown.js'))}, {headers: {'Content-Type': 'text/html'}}))`), false);
+});
+
+test('a static server can deliver the exact allowlisted Cadence manifest as octet-stream', async () => {
+  const fixture = workerFixture({ precache: [...assets, '/manifest.webmanifest'] });
+  const manifest = { short_name: 'Cadence', display: 'standalone', scope: '/', start_url: '/' };
+  async function check(url, body) {
+    return fixture.evaluate(`validAsset(new Response(${JSON.stringify(body)}, {
+      headers: { 'Content-Type': 'application/octet-stream' }
+    }), ${JSON.stringify(url)})`);
+  }
+  assert.equal(await check(origin + '/manifest.webmanifest', JSON.stringify(manifest)), true);
+  for (const body of ['<html>Sign in', '{}', JSON.stringify({ ...manifest, scope: '/elsewhere' })]) {
+    assert.equal(await check(origin + '/manifest.webmanifest', body), false);
+  }
+  assert.equal(await check(origin + '/other.webmanifest', JSON.stringify(manifest)), false);
+  assert.equal(await check('https://elsewhere.test/manifest.webmanifest', JSON.stringify(manifest)), false);
 });
 
 test('an old active worker never replaces its saved shell with a new release', async () => {
