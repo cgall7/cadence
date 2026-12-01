@@ -1,35 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="8 6 240 240" role="img" aria-labelledby="title">
-  <title id="title">Cadence · the pilgrim window</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Pilgrim at Vespers</title>
+  <desc id="desc">A gold switchback leads through violet hills to a lit doorway among four pierced bell towers. A mint aurora fills the pointed window above them.</desc>
   <defs>
-    <radialGradient id="night" cx="40%" cy="28%" r="84%">
-      <stop stop-color="#40344e"/><stop offset=".66" stop-color="#282435"/><stop offset="1" stop-color="#191b28"/>
-    </radialGradient>
-    <linearGradient id="sky" x2=".4" y2="1">
-      <stop stop-color="#493952"/><stop offset=".65" stop-color="#a06b80"/><stop offset="1" stop-color="#e1a78f"/>
+    <linearGradient id="ink" x1="0" y1="1" x2=".95" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#2c2144"/><stop offset=".56" stop-color="#201c36"/><stop offset="1" stop-color="#121d31"/>
     </linearGradient>
-    <linearGradient id="brass" x1=".2" x2=".9" y2="1">
-      <stop stop-color="#fff0cb"/><stop offset=".52" stop-color="#eac2a3"/><stop offset="1" stop-color="#c58a73"/>
+    <linearGradient id="sky" x2=".12" y2="1">
+      <stop stop-color="#17263f"/><stop offset=".46" stop-color="#30375b"/><stop offset=".78" stop-color="#705584"/><stop offset="1" stop-color="#e3a2a5"/>
     </linearGradient>
-    <clipPath id="window">
-      <path d="M128 32Q198 73 198 136V218H58V136Q58 73 128 32Z"/>
-    </clipPath>
+    <linearGradient id="curtain" x1=".60" y1=".85" x2=".40" y2=".25">
+      <stop stop-color="#89dec9"/><stop offset=".38" stop-color="#63aeaf" stop-opacity=".88"/><stop offset="1" stop-color="#5ac1b7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="silk" x1=".84" y1=".14" x2=".15" y2=".85">
+      <stop stop-color="#a2f0d8"/><stop offset=".55" stop-color="#70c4be"/><stop offset="1" stop-color="#7593aa" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="west" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#987395"/><stop offset="1" stop-color="#55436f"/>
+    </linearGradient>
+    <linearGradient id="near" x1=".85" y1=".15" x2=".2" y2=".95">
+      <stop stop-color="#594075"/><stop offset="1" stop-color="#342645"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1=".25" y1="1" x2=".7" y2=".03">
+      <stop stop-color="#efaf72"/><stop offset=".28" stop-color="#ffd39a"/><stop offset=".7" stop-color="#ffdfaa"/><stop offset="1" stop-color="#ffe8ba"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1=".2" x2=".8" y2=".86">
+      <stop stop-color="#f3cea3"/><stop offset=".59" stop-color="#cca389"/><stop offset="1" stop-color="#a67f82"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="1" x2=".67" y2=".12">
+      <stop stop-color="#584362"/><stop offset=".6" stop-color="#757593"/><stop offset="1" stop-color="#94a9b1"/>
+    </linearGradient>
+    <path id="opening" d="M128 13C177 38 216 76 216 125V224H40V125C40 76 79 38 128 13Z"/>
+    <clipPath id="window"><use href="#opening"/></clipPath>
+    <g id="tower">
+      <path fill="url(#stone)" d="M-6 0Q-3.3-12-2.3-35L-1.5-41H1.5L2.3-35Q3.3-12 6 0Z"/>
+      <path fill="#4b4157" d="M-1.2-22Q0-27 1.2-22L1.6-14Q0-12-1.6-14Z"/>
+      <path fill="#e7bd98" d="M0-48C1.2-46.5 2.6-45.2 2.6-43.5Q2.5-41 0-40Q-2.5-41-2.6-43.5C-2.6-45.2-1.2-46.5 0-48Z"/>
+    </g>
   </defs>
+  <rect width="256" height="256" fill="url(#ink)"/>
   <g clip-path="url(#window)">
-    <path fill="url(#sky)" d="M52 26h152v198H52z"/>
-    <path fill="#ffe8bb" d="M128 59C130 79 133 84 148 87C133 89 130 94 128 115C126 94 123 89 108 87C123 84 126 79 128 59Z"/>
-    <path fill="#86647e" d="M46 154L86 116L110 135L151 103L201 143V224H46Z"/>
-    <path fill="#59475f" d="M48 128Q84 124 115 144T201 162V222H48Z"/>
-    <path fill="#36384e" d="M48 177Q95 175 132 150T205 130V223H48Z"/>
-    <path fill="#ffd7a2" d="M128 150
-      C119 154 108 159 108 163
-      C108 168 128 169 147 173
-      C163 176 175 181 173 189
-      C170 200 148 211 140 223
-      H88
-      C100 204 130 192 147 185
-      C154 182 138 180 121 177
-      C104 174 94 169 98 163
-      C102 157 117 152 128 150Z"/>
+    <rect x="39" y="12" width="178" height="154" fill="url(#sky)"/>
+    <!-- The long lower edge gives the aurora its fold. -->
+    <g transform="translate(0 -8)">
+      <path fill="url(#curtain)" d="M74-8H202C195 38 173 52 149 61C129 69 116 72 122 76C129 80 147 76 152 80C158 85 146 92 116 98C136 90 145 85 139 83C130 80 115 85 107 79C97 71 114 56 129 46C149 32 156 24 150 19C144 12 115 22 98 34C81 46 67 51 53 53C62 42 74 22 74-8Z"/>
+      <path fill="url(#silk)" d="M194 20C188 43 168 56 144 65C126 72 117 75 124 77C130 79 146 76 151 80C157 86 135 94 116 98C131 92 148 85 144 83C139 80 119 86 112 80C102 71 134 62 154 52C173 43 184 32 194 20Z"/>
+    </g>
+    <!-- The lit ridge under the basilica and two slopes below. -->
+    <path fill="url(#west)" d="M36 151C56 143 65 138 81 143C101 149 106 132 123 134C141 135 151 124 170 129C189 136 196 128 220 121V226H36Z"/>
+    <path fill="#594672" d="M36 167C62 166 70 151 95 147C119 143 130 147 145 138C152 135 159 132 167 133C155 134 149 140 137 145C117 154 107 155 97 160C80 169 79 178 76 183L36 192Z"/>
+    <path fill="#44385e" d="M36 174C63 166 83 168 104 159C123 151 146 151 165 144C189 135 207 136 220 139V227H36Z"/>
+    <g transform="translate(146 133)">
+      <use href="#tower" transform="translate(-15 0) scale(.87 .64)"/>
+      <use href="#tower" transform="translate(-6 0) scale(.99 .92)"/>
+      <use href="#tower" transform="translate(6 0) scale(.99 .94)"/>
+      <use href="#tower" transform="translate(15 0) scale(.87 .69)"/>
+      <path fill="url(#stone)" d="M-24 1C-18-1-16-3-13-7C-9-5-7-5-6-9L0-21C2-18 4-12 7-9C9-5 11-5 14-7Q19-1 24 1L25 2Q18 1.5 9 3H-16L-26 4Z"/>
+      <path fill="#584458" d="M-6.7 3Q-6.4-7 0-12Q6.4-7 6.7 3Z"/>
+      <path fill="#ffdfa5" d="M-3.5 3Q-3.5-4 0-7Q3.5-4 3.5 3Z"/>
+      <path fill="none" stroke="#f5d3a6" stroke-width="1.75" d="M0-20V-28M-2.8-25.2H2.8"/>
+    </g>
+    <path fill="url(#near)" d="M36 210C81 183 119 187 141 175C160 164 172 157 189 157C201 157 211 154 220 150V226H36Z"/>
   </g>
-  <path d="M128 32Q198 73 198 136V218H58V136Q58 73 128 32Z" stroke="url(#brass)" stroke-width="5.5" stroke-linejoin="round" fill="none"/>
+  <use href="#opening" fill="none" stroke="url(#edge)" stroke-width="1.65"/>
+  <!-- The path crosses the sill in the foreground and ends at the illuminated door. -->
+  <path fill="url(#ribbon)" d="M65 238C62 221 77 206 107 194C128 185 160 177 165 169C171 160 145 158 125 154C101 150 99 144 111 140C119 137 136 136 146 135C137 138 126 139 119 142C107 147 130 149 147 151C169 154 187 157 188 167C190 181 164 192 140 204C117 215 105 227 106 238Z"/>
 </svg>
