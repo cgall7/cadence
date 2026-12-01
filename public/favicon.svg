@@ -1,13 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Cadence · the pilgrim window</title>
   <defs>
-    <radialGradient id="night" cx=".76" cy=".32" r=".95">
-      <stop stop-color="#573e66"/><stop offset=".57" stop-color="#2c2237"/><stop offset="1" stop-color="#16141d"/>
+    <radialGradient id="night" cx="40%" cy="28%" r="84%">
+      <stop stop-color="#40344e"/><stop offset=".66" stop-color="#282435"/><stop offset="1" stop-color="#191b28"/>
     </radialGradient>
-    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0">
-      <stop stop-color="#c7b3d8"/><stop offset=".6" stop-color="#f4eaf7"/><stop offset="1" stop-color="#fff7dc"/>
+    <linearGradient id="sky" x2=".4" y2="1">
+      <stop stop-color="#493952"/><stop offset=".65" stop-color="#a06b80"/><stop offset="1" stop-color="#e1a78f"/>
     </linearGradient>
+    <linearGradient id="brass" x1=".2" x2=".9" y2="1">
+      <stop stop-color="#fff0cb"/><stop offset=".52" stop-color="#eac2a3"/><stop offset="1" stop-color="#c58a73"/>
+    </linearGradient>
+    <clipPath id="window">
+      <path d="M128 32Q198 73 198 136V218H58V136Q58 73 128 32Z"/>
+    </clipPath>
   </defs>
-  <rect width="512" height="512" fill="url(#night)"/>
-  <path d="M354 157a140 140 0 1 0 0 198" stroke="url(#arc)" stroke-width="43" stroke-linecap="round" fill="none"/>
-  <path d="M370 207c4 22 11 34 35 46-22 9-31 21-35 45-6-24-14-36-36-45 22-10 31-24 36-46Z" fill="#fada9e"/>
+  <rect width="256" height="256" fill="url(#night)"/>
+  <g clip-path="url(#window)">
+    <path fill="url(#sky)" d="M52 26h152v198H52z"/>
+    <path fill="#ffe8bb" d="M128 59C130 79 133 84 148 87C133 89 130 94 128 115C126 94 123 89 108 87C123 84 126 79 128 59Z"/>
+    <path fill="#86647e" d="M46 154L86 116L110 135L151 103L201 143V224H46Z"/>
+    <path fill="#59475f" d="M48 128Q84 124 115 144T201 162V222H48Z"/>
+    <path fill="#36384e" d="M48 177Q95 175 132 150T205 130V223H48Z"/>
+    <path fill="#ffd7a2" d="M139 148C116 159 106 165 124 169C156 176 175 176 172 188C169 199 145 209 139 223H88C98 203 128 194 147 186C155 182 141 180 121 177C87 170 100 161 139 148Z"/>
+  </g>
+  <path d="M128 32Q198 73 198 136V218H58V136Q58 73 128 32Z" stroke="url(#brass)" stroke-width="5.5" stroke-linejoin="round" fill="none"/>
 </svg>
