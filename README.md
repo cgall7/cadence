@@ -1,10 +1,16 @@
 # Cadence
 
-Cadence is a Catholic daybook for iPhone and the web. It gives you a spiritual practice and a physical commitment for each season of the Church year. Open it on an ordinary Tuesday and you can see what to practice today, adapt it to your circumstances, and record what you did.
+**What Lent asks us to give up, Easter teaches us to give away.** Time for someone who needs company. A place at the table. The joy of the Resurrection, shared over a meal that lasts all afternoon.
 
-## The vision
+Cadence is a Catholic daybook for iPhone and the web. Each season brings a spiritual practice and a physical commitment you can make your own. Follow the illustrated trail through the Church year, then open Today and take the next small step toward Christ.
 
-A person beginning Advent should be able to start that morning. Cadence supplies the plan. Each season has its own rhythm, from preparation in Advent to celebration at Christmas. The illustrated trail gives those changes a place in the landscape, while the daily checklist keeps the practice close at hand.
+## Why I built Cadence
+
+I wanted the Church calendar to shape the way I live on a Tuesday. In Lent, that might mean putting my phone away at lunch and giving someone my full attention. When Easter comes, I want to bring as much intention to the feast as I brought to the fast. Who could I invite over? What would it look like to celebrate the Resurrection for all fifty days?
+
+I built Cadence because I believe there’s joy and fulfillment in learning to do both well. Sacrifice makes room in my life for Christ and for the person in front of me. Celebration gives me a way to share what I’ve received. Advent invites me to wait, Christmas to welcome, and Ordinary Time to keep showing up long after the decorations come down.
+
+Every season offers another chance to grow closer to Christ. My hope is that you can open Cadence wherever you are in the year and find one commitment worth keeping today.
 
 ## Inside the daybook
 
