@@ -122,6 +122,7 @@
 .journey-chapter-frame[data-art=lent] { background-image: url('./journey-previews/lent.webp?inline'); }
 .journey-chapter-frame[data-art=easter] { background-image: url('./journey-previews/easter.webp?inline'); }
 .journey-chapter-frame[data-art=ordinary-green] { background-image: url('./journey-previews/ordinary-green.webp?inline'); }
+.journey-chapter-frame[data-art=autumn] { background-image: url('./journey-previews/autumn.webp?inline'); }
 .journey-chapter-frame[data-art=michael] {
   background-image: url('./journey-previews/michael.webp?inline');
   background-position: center top;

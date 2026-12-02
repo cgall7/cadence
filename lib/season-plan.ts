@@ -19,6 +19,22 @@ const suggestions: Record<Chapter['part'], Record<Category, string>> = {
 export function planPractice(data: SeasonalData, chapter: Chapter, category: Category) {
   return data.routines.find(r => r.plan?.firstDay === chapter.days[0] && r.plan.category === category);
 }
+export function followingPlan(data: SeasonalData, chapter: Chapter) {
+  return data.routines.some(r => r.plan?.firstDay === chapter.days[0] && !r.plan.draft);
+}
+
+// Journey dates are civil days. UTC arithmetic keeps the seven-day window
+// independent of daylight saving changes in the app’s Eastern calendar.
+export function practiceRelease(firstDay: string) {
+  const day = new Date(firstDay + 'T00:00:00Z');
+  day.setUTCDate(day.getUTCDate() - 7);
+  return day.toISOString().slice(0, 10);
+}
+
+function requireReleased(chapter: Chapter, today: string) {
+  if (today < practiceRelease(chapter.days[0])) throw new Error('These practices open seven days before the season.');
+}
+
 export function suggestion(chapter: Chapter, category: Category) {
   return suggestions[chapter.part][category];
 }
@@ -45,6 +61,7 @@ function replace(data: SeasonalData, routine: Routine): SeasonalData {
 }
 
 export function beginPlan(data: SeasonalData, chapter: Chapter, today: string) {
+  requireReleased(chapter, today);
   if (today > chapter.days.at(-1)!) throw new Error('This season has ended.');
   for (const category of categories) {
     const r = planPractice(data, chapter, category) ?? initialRoutine(chapter, category);
@@ -54,6 +71,7 @@ export function beginPlan(data: SeasonalData, chapter: Chapter, today: string) {
 }
 
 export function editPractice(data: SeasonalData, chapter: Chapter, category: Category, today: string, title: string) {
+  requireReleased(chapter, today);
   const r = planPractice(data, chapter, category) ?? initialRoutine(chapter, category);
   const from = editFrom(chapter, today, r);
   if (!from) throw new Error('No days left to edit.');

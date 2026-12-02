@@ -1,0 +1,86 @@
+/* Keep the chapter's artwork and its hit targets on the same camera plane. */
+.journey-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: calc(100svh - 70px - env(safe-area-inset-bottom));
+  min-height: 26rem;
+  max-height: 58rem;
+  isolation: isolate;
+  position: relative;
+  background: #29243c;
+  color: #fff4df;
+}
+.journey-stage .journey-mast {
+  align-items: center;
+  padding: max(.75rem, env(safe-area-inset-top)) var(--gutter) .65rem;
+  background: linear-gradient(115deg, #30283b, #49385b);
+}
+.db-shell .journey-stage .journey-mast h1 {
+  font: 500 clamp(1.9rem, 6.8vw, 2.75rem)/1.1 Georgia, serif;
+  letter-spacing: -.045em;
+}
+.journey-stage .journey-viewport {
+  min-height: 0;
+  width: 100%;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  display: flex;
+  align-items: center;
+  background: radial-gradient(ellipse at 40% 38%, #574267, #252237 80%);
+  perspective: 70rem;
+  user-select: none;
+}
+.journey-stage .journey-viewport::-webkit-scrollbar { display: none; }
+.journey-stage .journey-trail,
+.journey-map[data-enlarged=true] .journey-stage .journey-trail {
+  margin-inline: auto;
+  flex: none;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  min-width: 0;
+  transform: rotateY(var(--map-tilt, 0deg)) rotateX(var(--map-pitch, 0deg));
+  transition: transform .16s ease-out;
+}
+.journey-map[data-enlarged=false] .journey-stage .journey-viewport { display: flex; }
+.journey-map[data-enlarged=false] .journey-stage .journey-trail {
+  margin: auto;
+  width: min(100%, calc((100svh - 16rem) * 1.5));
+  height: auto;
+}
+.journey-stage .journey-landing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .75rem var(--gutter) 1rem;
+  border-top: 1px solid #e4c79d42;
+  background: linear-gradient(125deg, #292338, #191924);
+}
+.journey-paging { order: 2; display: flex; gap: .2rem; }
+.db-shell .journey-paging button {
+  width: 44px; display: grid; place-items: center; border-radius: 50%;
+}
+.db-shell .journey-details-link {
+  display: flex; align-items: center; gap: .75rem; min-width: 0;
+  background: transparent; border: 0; text-align: left; padding: 0;
+}
+.db-shell .journey-stage .journey-details-link .journey-chapter-frame {
+  width: clamp(3rem, 12vw, 4.5rem); height: 3.3rem; aspect-ratio: auto;
+  align-self: center; flex-shrink: 0; border-radius: .55rem; border: 1px solid #ac91a966;
+}
+.journey-details-link strong { display: block; font: 500 clamp(1.25rem, 4vw, 1.65rem)/1.1 Georgia, serif; }
+.db-shell .journey-details-link small { display: flex; align-items: center; gap: .35rem; color: #edcea2; margin-top: .3rem; }
+@media (hover: hover) {
+  .journey-map[data-enlarged=true] .journey-viewport { cursor: grab; }
+  .journey-map[data-enlarged=true] .journey-viewport:active { cursor: grabbing; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-stage .journey-trail { transform: none !important; }
+}
+.db-shell .journey-stage .journey-details-link { border: none; background: transparent; }
+.db-shell .journey-browse > summary::after { content: none; }
+@media (max-width: 359px) {
+  .journey-stage .journey-mast { padding-inline: .7rem; column-gap: .2rem; }
+  .db-shell .journey-stage .journey-mast h1 { font-size: 1.65rem; }
+}

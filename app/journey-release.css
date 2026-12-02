@@ -1,0 +1,59 @@
+#journey-season-details {
+  padding-top: var(--gutter);
+  scroll-margin-top: max(.5rem, env(safe-area-inset-top));
+}
+.journey-postcard {
+  margin: 0 var(--gutter) 1rem;
+  overflow: hidden;
+  border: 1px solid #94879c60;
+  border-radius: 18px;
+  background: #302c39;
+  color: #f9f1e7;
+}
+#journey-season-details .journey-chapter-frame {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  max-height: 14rem;
+}
+.journey-postcard-copy { padding: .95rem 1.15rem 1.15rem; }
+.db-shell .journey-postcard h2 {
+  margin: 0;
+  color: #fff4de;
+  font: 550 clamp(1.65rem, 5vw, 2.15rem)/1.12 Georgia, serif;
+  letter-spacing: -.03em;
+}
+.db-shell .journey-details-dates { margin-top: .28rem; color: #e6ceb1; font-size: .85rem; }
+.db-shell .journey-details-note { margin-top: .8rem; line-height: 1.5; max-width: 62ch; }
+.journey-release {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .85rem 1.15rem 1rem;
+  border-top: 1px solid #e3b77f55;
+  background: linear-gradient(105deg, #473446, #302937);
+  color: #ffe3b2;
+}
+.journey-release > svg { flex: none; }
+.journey-release small {
+  display: block;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.db-shell .journey-release p { margin-top: .15rem; font-size: 1.04rem; line-height: 1.4; }
+.journey-release time { color: #fff3db; font-weight: 650; white-space: normal; }
+.db-shell .journey-browse { margin: 0; padding: 0; border: 0; background: transparent; }
+.db-shell .journey-browse > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: .65rem var(--gutter);
+  list-style: none;
+  color: #f3e9de;
+  font-weight: 600;
+  cursor: pointer;
+}
+.journey-browse > summary::-webkit-details-marker { display: none; }
+.journey-browse[open] > summary > svg { transform: rotate(180deg); }

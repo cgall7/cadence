@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { seasonalSchema } from './season-routines.ts';
+import { routinesOn, seasonalSchema, type SeasonalData } from './season-routines.ts';
 import { actions, commitments, training } from './advent-content.ts';
 
 export const categories = ['Spiritual', 'Physical', 'Mental', 'Family'];
@@ -43,6 +43,17 @@ export const emptyBackup: Backup = { version: 1, days: {} };
 export const emptySets: LiftSet[] = Array.from({ length: 3 }, () => ({ weight: '', reps: '' }));
 export const filledSets = (sets: LiftSet[]) => sets.filter(set => set.weight !== '' && Number(set.reps) > 0);
 export const storageKey = 'cadence.daybook.v1';
+
+export function dayProgress(backup: Backup, seasonal: SeasonalData, date: string) {
+  const base = dates.includes(date) ? items(date) : [];
+  const routines = routinesOn(seasonal, date);
+  const entry = backup.days[date];
+  return {
+    done: base.filter(item => entry?.checks[item.id]).length + routines.filter(r => r.checked.includes(date)).length,
+    total: base.length + routines.length,
+    recorded: Boolean(entry?.note.trim() || Object.values(entry?.lifts ?? {}).some(sets => filledSets(sets).length)),
+  };
+}
 
 export function totals(backup: Backup, today: string, category?: string) {
   let planned = 0;

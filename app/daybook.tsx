@@ -1,15 +1,18 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cadenceHaptic } from '@/lib/cadence-haptics';
 import { savedCheckFeedback } from './check-feedback';
 import { ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleDot, Dumbbell, Footprints, Leaf, Mountain, Route, Sunrise, Trees } from 'lucide-react';
 import { actions, foodReminder } from '../lib/advent-content';
 import { registerPwa } from '../lib/pwa';
+import { journeyChapters, journeyYear } from '../lib/journey';
+import { followingPlan, practiceRelease } from '../lib/season-plan';
+import { emptySeasonal, readSeasonalRoutines, seasonalChanged } from '../lib/season-routines';
 import SeasonalRoutines from './season-routines';
 import { liturgicalSeasonForDate, michaelDay, seasonNames } from '../lib/liturgical-season';
 import {
-  backupSchema, categories, dateLabel, dateObject, dates, easternDate, emptyBackup, emptyDay,
+  backupSchema, categories, dayProgress, dateLabel, dateObject, dates, easternDate, emptyBackup, emptyDay,
   first, items, last, plan, storageKey, totals,
   type Backup, type Day,
 } from '../lib/daybook';
@@ -37,6 +40,8 @@ export default function Daybook() {
   const [today, setToday] = useState(first);
   const [selected, setSelected] = useState<string | null>(null);
   const [backup, setBackup] = useState(emptyBackup);
+  const [seasonal, setSeasonal] = useState(emptySeasonal);
+  const [seasonalError, setSeasonalError] = useState(false);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState('');
   const [michael, setMichael] = useState(false);
@@ -72,7 +77,14 @@ export default function Daybook() {
 
   useEffect(() => {
     function syncDate() { setToday(easternDate()); }
+    function syncSeasonal() {
+      try {
+        setSeasonal(readSeasonalRoutines());
+        setSeasonalError(false);
+      } catch { setSeasonalError(true); }
+    }
     function syncStorage() {
+      syncSeasonal();
       try {
         setBackup(load());
         setMichael(localStorage.getItem('cadence.michael') === 'true');
@@ -89,17 +101,24 @@ export default function Daybook() {
     window.addEventListener('focus', syncDate);
     document.addEventListener('visibilitychange', syncDate);
     window.addEventListener('storage', syncStorage);
+    window.addEventListener(seasonalChanged, syncSeasonal);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener('focus', syncDate);
       document.removeEventListener('visibilitychange', syncDate);
       window.removeEventListener('storage', syncStorage);
+      window.removeEventListener(seasonalChanged, syncSeasonal);
     };
   }, []);
 
   const adventToday = today < first ? first : today > last ? last : today;
   const date = view === 'Today' ? today : view === 'Calendar' ? selected ?? today :
     view === 'Training' && selected && dates.includes(selected) ? selected : adventToday;
+  const year = journeyYear(date);
+  const chapters = useMemo(() => journeyChapters(year), [year]);
+  const chapter = chapters.find(entry => entry.days.includes(date))!;
+  const tally = dayProgress(backup, seasonal, date);
+  const hasChecklist = today >= practiceRelease(chapter.days[0]) && tally.total > 0;
   const index = dates.indexOf(date);
   const withinAdvent = index >= 0;
   const summary = view === 'Today' && !withinAdvent;
@@ -201,14 +220,14 @@ export default function Daybook() {
     <>
       {date > today && <p>Preview · Available on {dateLabel(date)}</p>}
       {view === 'Today' && dates.some(value => value < date && backup.days[value]) &&
-        !backup.days[dates[index - 1]] && <p>Pick up with your next commitment</p>}
+        !backup.days[dates[index - 1]] && <p>Pick up with your next practice</p>}
       {view !== 'Today' && <section className="db-card db-feature">
         <h2>Today’s Advent action</h2>
         {row('action', actions[date])}
       </section>}
       <div className="db-groups">
       {categories.map(category => {
-        const entries = items(date).filter(item => item.category === category);
+        const entries = items(date).filter(item => item.category === category && item.id !== 'action');
         const groupId = 'db-group-' + category.toLowerCase();
         const isExpanded = Boolean(expanded[category]);
         return (
@@ -220,7 +239,7 @@ export default function Daybook() {
               <ChevronDown className="db-group-chevron" size={16} aria-hidden="true" />
             </button></h2>
             <div className="db-group-content" id={groupId} hidden={!isExpanded}>
-            {entries.map(item => item.id === 'action' ? null : (
+            {entries.map(item => (
               <div key={item.id}>
                 {row(item.id, item.id === 'movement' ? schedule.title : item.title,
                   item.id === 'hallow' ? `Session ${index} of 25` : undefined)}
@@ -368,7 +387,6 @@ export default function Daybook() {
         </div>}
       </header>}
       {view === 'Today' && <>
-        <SeasonalRoutines date={today} today={today} />
         {withinAdvent && !summary && <section className="db-today-practice db-hero-action" aria-labelledby="today-action">
           <p className="db-practice-caption">Today’s Advent action</p>
           <h2 id="today-action">{actions[date]}</h2>
@@ -379,29 +397,30 @@ export default function Daybook() {
           </label>
         </section>}
         {devotionRibbon}
-        {!summary && <div className="db-practices-heading"><h2>Daily practices</h2>
-          <small aria-live="polite">{items(date).filter(item => day.checks[item.id]).length} of {items(date).length} complete</small>
+        {tally.total > 0 && <div className="db-practices-heading"><h2>Daily practices</h2>
+          <small aria-live="polite">{tally.done} of {tally.total} complete</small>
         </div>}
+        <SeasonalRoutines data={seasonal} date={today} today={today} />
         {!summary && checklist}
-        <button type="button" className="db-open-journey" onClick={() => {
+        {ready && !seasonalError && !followingPlan(seasonal, chapter) && <button type="button" className="db-open-journey" onClick={() => {
           cadenceHaptic('selection');
           navigate('Calendar', today);
         }}>
-          Open Journey
-        </button>
+          Set up {chapter.title}
+        </button>}
         {summary && today > last && <details className="db-card db-progress-tools"><summary>Advent 2026 history</summary>{progressView}</details>}
       </>}
       {view === 'Calendar' && <div className="db-journey">
-        <JourneyMap titleRef={pageTitle} date={date} today={today} backup={backup} direction={direction} onSelect={chooseDate} onOpen={() => {
+        <JourneyMap titleRef={pageTitle} date={date} today={today} backup={backup} seasonal={seasonal} direction={direction} onSelect={chooseDate} onOpen={() => {
           cadenceHaptic('selection');
           focusJourneyDay();
         }} />
         {devotionRibbon}
-        <section aria-labelledby="journey-day-heading">
+        {hasChecklist && <section aria-labelledby="journey-day-heading">
           <h2 id="journey-day-heading" ref={journeyDay} tabIndex={-1}>{dateLabel(date)}</h2>
-          <SeasonalRoutines date={date} today={today} />
+          <SeasonalRoutines data={seasonal} date={date} today={today} />
           {withinAdvent && <div className="db-calendar-day" data-date-direction={direction} key={date}>{checklist}</div>}
-        </section>
+        </section>}
       </div>}
       {(view === 'Training' || view === 'Progress') && devotionRibbon}
       {view === 'Training' && trainingView}
@@ -412,10 +431,11 @@ export default function Daybook() {
           {progressView}
         </details>
         <details className="db-card db-progress-tools">
-          <summary>Manage seasonal routines</summary>
-          <SeasonalRoutines date={today} today={today} manage />
+          <summary>Manage seasonal practices</summary>
+          <SeasonalRoutines data={seasonal} date={today} today={today} manage />
         </details>
       </>}
+      {seasonalError && <p role="alert">Your saved seasonal practices could not be opened.</p>}
       <p role="status">{status}</p>
       <nav className="db-nav" aria-label="Daybook">
         <span className="db-tab-highlight" aria-hidden="true" style={{ '--db-tab-index': views.indexOf(view) } as CSSProperties}>

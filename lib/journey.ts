@@ -27,7 +27,7 @@ const itinerary = {
   easter: { title: 'Easter', number: 4, art: 'easter', note: 'The Easter Vigil celebrates the Resurrection. The fifty days from Easter Sunday through Pentecost form the Easter season.' },
   summer: { title: 'Ordinary Time', number: 5, art: 'ordinary-green', note: 'Ordinary Time resumes on the Monday after Pentecost.' },
   michael: { title: 'St. Michael’s Lent', number: 6, art: 'michael', note: 'A Franciscan devotion within Ordinary Time, from the Assumption to the eve of the feast of the Archangels.' },
-  autumn: { title: 'Ordinary Time', number: 7, art: 'ordinary-green', note: 'The feast of the Archangels falls on September 29. Christ the King is celebrated on the final Sunday before Advent.' },
+  autumn: { title: 'Ordinary Time', number: 7, art: 'autumn', note: 'The feast of the Archangels falls on September 29. Christ the King is celebrated on the final Sunday before Advent.' },
 } as const;
 
 type Part = keyof typeof itinerary;
