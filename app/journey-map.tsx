@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { preload } from 'react-dom';
 import { ArrowDown, ArrowLeft, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, Cross, Dot, Leaf } from 'lucide-react';
 import { dateLabel, dayProgress, type Backup } from '../lib/daybook';
@@ -64,12 +64,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
   const position = chapter.position;
   const initialPosition = useRef(position);
   const chapterKey = chapter.days[0];
-  const drag = useRef<{ x: number; left: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
-  function resetTilt() {
-    stage.current?.style.removeProperty('--map-tilt');
-    stage.current?.style.removeProperty('--map-pitch');
-  }
   function visit(next: number, trigger: HTMLButtonElement) {
     const destination = chapters[next];
     if (!destination) return;
@@ -81,7 +76,6 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
     const triggerWillHide = viewport.current?.contains(trigger) || next === 0 || next === chapters.length - 1;
     if (next !== index) onSelect(destination.days.includes(today) ? today : key);
     setPhase('travel');
-    resetTilt();
     function arrive() {
       if (trip.current !== key) return;
       const bounds = plane.current?.getBoundingClientRect();
@@ -118,7 +112,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
   }
   useLayoutEffect(() => {
     if (!viewport.current || !plane.current || !canvas.current) return;
-    const controller = createJourneyCamera(viewport.current, plane.current, canvas.current, initialPosition.current);
+    const controller = createJourneyCamera(plane.current, canvas.current, initialPosition.current);
     camera.current = controller;
     return () => {
       controller.dispose();
@@ -144,40 +138,6 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
       plane.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
     }
   }, [phase, scene]);
-
-  useEffect(() => {
-    const frame = viewport.current;
-    if (!frame || phase !== 'map') return;
-    const centerSelection = () => {
-      if (trip.current) return;
-      const x = frame.scrollWidth * trailStops[position][0] / 100;
-      frame.scrollTo({ left: x - frame.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    };
-    // Lean the illustrated sheet a little as the phone's native pan moves it.
-    // Leave vertical scrolling and pinch gestures entirely to the browser.
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let previousLeft = frame.scrollLeft;
-    let settle: ReturnType<typeof setTimeout>;
-    function followPan() {
-      const left = viewport.current?.scrollLeft ?? previousLeft;
-      const lean = Math.max(-1.8, Math.min(1.8, (left - previousLeft) / 8));
-      previousLeft = left;
-      if (reduced.matches) return;
-      stage.current?.style.setProperty('--map-tilt', lean + 'deg');
-      clearTimeout(settle);
-      settle = setTimeout(resetTilt, 120);
-    }
-    frame.addEventListener('scroll', followPan, { passive: true });
-    const observer = new ResizeObserver(centerSelection);
-    observer.observe(frame);
-    centerSelection();
-    return () => {
-      observer.disconnect();
-      frame.removeEventListener('scroll', followPan);
-      clearTimeout(settle);
-      resetTilt();
-    };
-  }, [position, phase]);
 
   const tally = dayProgress(backup, seasonal, date);
   const dayIndex = chapter.days.indexOf(date);
@@ -222,23 +182,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
       </header>
       <span className="sr-only" id="journey-christmas-scene">In a small stable on the ridge, Mary and Joseph kneel beside the infant Jesus in the manger.</span>
       <div className="journey-theater">
-        <div id="journey-viewport" className="journey-viewport" ref={viewport} inert={phase === 'scene'}
-          onPointerDown={event => {
-            if (phase !== 'map' || event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('button')) return;
-            drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerMove={event => {
-            if (phase !== 'map') return;
-            const frame = event.currentTarget;
-            if (drag.current) frame.scrollLeft = drag.current.left + drag.current.x - event.clientX;
-            if (event.pointerType !== 'mouse') return;
-            const bounds = frame.getBoundingClientRect();
-            stage.current?.style.setProperty('--map-tilt', ((event.clientX - bounds.left) / bounds.width - .5) * 2 + 'deg');
-            stage.current?.style.setProperty('--map-pitch', (.5 - (event.clientY - bounds.top) / bounds.height) * 2 + 'deg');
-          }}
-          onLostPointerCapture={() => { drag.current = null; resetTilt(); }}
-          onPointerLeave={resetTilt}>
+        <div id="journey-viewport" className="journey-viewport" ref={viewport} inert={phase === 'scene'}>
           <div ref={plane} className="journey-trail" role="group" aria-label="Season stops">
             <canvas ref={canvas} aria-hidden="true" />
             {chapters.map((entry, i) => {

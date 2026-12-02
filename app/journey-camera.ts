@@ -1,7 +1,6 @@
 import { trailLegs, trailStart } from '../lib/journey.ts';
 
 type Point = { x: number; y: number };
-type Pose = Point & { zoom: number };
 
 const route = [{ x: Number(trailStart[0]), y: Number(trailStart[1]), distance: 0 }];
 const stops = [0];
@@ -31,37 +30,14 @@ function pointAt(distance: number): Point {
   return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) };
 }
 
-function frameAxis(view: number, size: number, coordinate: number, zoom: number) {
-  const scaled = size * zoom;
-  if (scaled <= view) return (view - scaled) / 2;
-  return clamp(view / 2 - coordinate * scaled, view - scaled, 0);
-}
-
-export function createJourneyCamera(viewport: HTMLElement, plane: HTMLElement, canvas: HTMLCanvasElement, initialPosition: number) {
+export function createJourneyCamera(plane: HTMLElement, canvas: HTMLCanvasElement, initialPosition: number) {
   const context = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let distance = stops[initialPosition];
   let destination = distance;
-  let pose: Pose = { x: 0, y: 0, zoom: 1 };
   let frame = 0;
   let arrived: (() => void) | undefined;
 
-  function cameraPose(point: Point, zoom: number): Pose {
-    const w = plane.clientWidth, h = plane.clientHeight;
-    const vw = viewport.clientWidth, vh = viewport.clientHeight;
-    // Flex auto margins center a smaller sheet; a wider sheet starts at scrollLeft.
-    const left = Math.max(0, (vw - w) / 2) - viewport.scrollLeft;
-    const top = (vh - h) / 2 - viewport.scrollTop;
-    return {
-      x: frameAxis(vw, w, point.x / 768, zoom) - left,
-      y: frameAxis(vh, h, point.y / 512, zoom) - top,
-      zoom,
-    };
-  }
-  function move(next: Pose) {
-    pose = next;
-    plane.style.transform = `translate3d(${pose.x}px,${pose.y}px,0) scale(${pose.zoom})`;
-  }
   function sizes() {
     const w = plane.clientWidth, h = plane.clientHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -78,7 +54,7 @@ export function createJourneyCamera(viewport: HTMLElement, plane: HTMLElement, c
     // The drawing and the artwork share the 768 × 512 traced coordinate system.
     context.setTransform(canvas.width / 768, 0, 0, canvas.height / 512, 0, 0);
     context.clearRect(0, 0, 768, 512);
-    const pixel = 768 / Math.max(1, plane.clientWidth * pose.zoom);
+    const pixel = 768 / Math.max(1, plane.clientWidth);
     const length = Math.min(Math.abs(distance - start), 54 * pixel) * (1 - arrival);
     let previous = pointAt(distance - direction * length);
     context.lineCap = 'round';
@@ -127,10 +103,7 @@ export function createJourneyCamera(viewport: HTMLElement, plane: HTMLElement, c
     cancelAnimationFrame(frame);
     arrived = undefined;
     delete canvas.dataset.traveling;
-    plane.style.removeProperty('transform');
-    plane.style.removeProperty('transform-origin');
-    plane.style.removeProperty('transition');
-    pose = { x: 0, y: 0, zoom: 1 };
+
   }
   function finishImmediately() {
     const callback = arrived;
@@ -160,11 +133,8 @@ export function createJourneyCamera(viewport: HTMLElement, plane: HTMLElement, c
         const adjacent = stops[to === 0 ? 1 : to - 1];
         start += Math.sign(adjacent - end) * Math.min(112, Math.abs(adjacent - end) * .7);
       }
-      const startingPose = pose;
       const direction = Math.sign(end - start);
       const duration = direction ? 970 + 680 * Math.sqrt(Math.abs(end - start) / routeLength) : 710;
-      plane.style.transformOrigin = '0 0';
-      plane.style.transition = 'none';
       canvas.dataset.traveling = 'true';
       const began = performance.now();
       function draw(now: number) {
@@ -173,13 +143,6 @@ export function createJourneyCamera(viewport: HTMLElement, plane: HTMLElement, c
         const arrival = ease((t - .62) / .38);
         distance = mix(start, end, passage);
         const point = pointAt(distance);
-        const cover = Math.max(1, viewport.clientWidth / plane.clientWidth, viewport.clientHeight / plane.clientHeight);
-        const cruise = mix(startingPose.zoom, 1.12 * cover, ease(t / .3));
-        // Hand off to the destination painting before the map loses definition.
-        const zoom = mix(cruise, 1.55 * cover, arrival);
-        const target = cameraPose(point, zoom);
-        const catchUp = ease(t / .27);
-        move({ x: mix(startingPose.x, target.x, catchUp), y: mix(startingPose.y, target.y, catchUp), zoom });
         comet(point, start, direction, arrival);
         if (t < 1) {
           frame = requestAnimationFrame(draw);
