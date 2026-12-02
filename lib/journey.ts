@@ -23,7 +23,7 @@ const itinerary = {
   christmas: { title: 'Christmas', number: 2, art: 'christmas', note: 'Christmas begins on Christmas Eve at evening prayer and continues through the Baptism of the Lord.' },
   winter: { title: 'Ordinary Time', number: null, art: 'ordinary-winter', note: 'After the Baptism of the Lord, Ordinary Time continues until Ash Wednesday.' },
   lent: { title: 'Lent', number: 3, art: 'lent', note: 'From Ash Wednesday until the evening Mass of the Lord’s Supper on Holy Thursday.' },
-  triduum: { title: 'Easter Triduum', number: null, art: 'lent', note: 'The Triduum opens with the evening Mass on Holy Thursday and closes with evening prayer on Easter Sunday.' },
+  triduum: { title: 'Easter Triduum', number: null, art: 'triduum', note: 'The Triduum opens with the evening Mass on Holy Thursday and closes with evening prayer on Easter Sunday.' },
   easter: { title: 'Easter', number: 4, art: 'easter', note: 'The Easter Vigil celebrates the Resurrection. The fifty days from Easter Sunday through Pentecost form the Easter season.' },
   summer: { title: 'Ordinary Time', number: 5, art: 'ordinary-green', note: 'Ordinary Time resumes on the Monday after Pentecost.' },
   michael: { title: 'St. Michael’s Lent', number: 6, art: 'michael', note: 'A Franciscan devotion within Ordinary Time, from the Assumption to the eve of the feast of the Archangels.' },

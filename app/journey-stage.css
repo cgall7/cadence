@@ -84,3 +84,26 @@
   .journey-stage .journey-mast { padding-inline: .7rem; column-gap: .2rem; }
   .db-shell .journey-stage .journey-mast h1 { font-size: 1.65rem; }
 }
+.journey-theater {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 0;
+}
+.journey-theater > .journey-viewport { height: 100%; }
+.journey-theater .journey-trail canvas { z-index: 2; }
+.journey-stage[data-phase=travel] .journey-viewport,
+.journey-stage[data-phase=scene] .journey-viewport { overflow: hidden; }
+.journey-stage[data-phase=travel] .journey-trail button span,
+.journey-stage[data-phase=travel] .journey-trail button::after,
+.journey-stage[data-phase=scene] .journey-trail button span,
+.journey-stage[data-phase=scene] .journey-trail button::after { opacity: .18; }
+.journey-scene-layer { position: absolute; inset: 0; z-index: 3; }
+.journey-scene-layer[data-leaving] { pointer-events: none; animation: journey-leave-scene .24s ease-in both; }
+@keyframes journey-leave-scene {
+  from { opacity: 1; }
+  to { opacity: 0; transform: scale(.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-scene-layer[data-leaving] { visibility: hidden; }
+}
