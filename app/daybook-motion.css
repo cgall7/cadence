@@ -51,7 +51,7 @@
     animation: db-check-ring 440ms ease-out both;
   }
 
-  .db-shell :is(.journey-chapter-art, .journey-days)[data-date-direction] {
+  .db-shell .journey-days[data-date-direction] {
     animation: db-date-enter 260ms cubic-bezier(.2, .7, .2, 1) both;
   }
 

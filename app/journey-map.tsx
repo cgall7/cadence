@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { ArrowDown, Check, ChevronLeft, ChevronRight, Circle, Cross, Dot, Leaf, Maximize2, Minimize2 } from 'lucide-react';
 import { dateLabel, dates, filledSets, items, type Backup } from '../lib/daybook';
-import { adventStart, journeyChapters, journeyYear, trailStops } from '../lib/journey';
+import { adventStart, journeyChapters, journeyYear, trailStops, type Chapter } from '../lib/journey';
 import { routinesOn, readSeasonalRoutines, emptySeasonal, seasonalChanged, type SeasonalData } from '../lib/season-routines';
 import type { mountJourneyTrail } from './journey-trail';
 import SeasonPlan from './season-plan';
@@ -14,26 +14,11 @@ const weekday = new Intl.DateTimeFormat('en-US', {weekday:'short', timeZone:'UTC
 const fullDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const shortDate = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric', timeZone:'UTC'});
 
-function ChapterArt({ art, previous, direction, onPaint }: {
-  art: string; previous: string; direction?: 'next' | 'previous'; onPaint: (src: string) => void;
-}) {
-  // Hold the last decoded landscape behind the incoming scene, even on a cold
-  // first visit. Each keyed destination keeps its backdrop until it unmounts.
-  const [backdrop] = useState(previous);
-  const [ready, setReady] = useState(false);
-  const source = '/images/journey-' + art + '.webp';
-  return <div className="journey-chapter-frame" aria-hidden="true" style={{ backgroundImage: 'url("' + backdrop + '")' }}>
-    <div className="journey-chapter-art" data-art={art} data-date-direction={direction}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- The offline archive serves these pre-sized WebPs directly. */}
-      <img src={source} alt="" decoding="async" data-ready={ready} onLoad={event => {
-        setReady(true);
-        onPaint(event.currentTarget.currentSrc);
-      }} onError={event => {
-        const img = event.currentTarget;
-        if (img.getAttribute('src') !== source) return;
-        img.src = art === 'advent' || art === 'michael' ? '/images/journey-abbey.png' : '/images/season-' + art.split('-')[0] + '.webp';
-      }} />
-    </div>
+function ChapterArt({ art }: { art: Chapter['art'] }) {
+  const [failed, setFailed] = useState(false);
+  return <div className="journey-chapter-frame" data-art={art} aria-hidden="true">
+    {/* eslint-disable-next-line @next/next/no-img-element -- The offline archive includes these card-sized images. */}
+    {!failed && <img src={'/images/journey-' + art + '.webp'} alt="" onError={() => setFailed(true)} />}
   </div>;
 }
 
@@ -52,7 +37,6 @@ export default function JourneyMap({titleRef, date, today, backup, direction, on
   const [enlarged, setEnlarged] = useState(false);
   const position = chapter.position;
   const selection = useRef(position);
-  const [lastLandscape, setLastLandscape] = useState('/images/journey-abbey.png');
   const [seasonal, setSeasonal] = useState<SeasonalData>(emptySeasonal);
 
   useEffect(() => {
@@ -176,12 +160,12 @@ export default function JourneyMap({titleRef, date, today, backup, direction, on
         })}
       </div>
     </div>
-    <div className="journey-chapter" key={`chapter-${firstDay}`} data-date-direction={direction}>
-      <ChapterArt art={chapter.art} direction={direction} previous={lastLandscape} onPaint={setLastLandscape} />
+    <div className="journey-chapter">
+      <ChapterArt key={chapter.art} art={chapter.art} />
       <h3 className="journey-season-caption" aria-live="polite">{chapter.title}<small>{dateRange}</small></h3>
     </div>
     <p className="journey-calendar-note">{chapter.note}</p>
-    <SeasonPlan key={firstDay} chapter={chapter} today={today} date={date} data={seasonal} />
+    <SeasonPlan key={`plan-${firstDay}`} chapter={chapter} today={today} date={date} data={seasonal} />
     <div className="journey-week">
       <button type="button" aria-label="Previous seven days" disabled={startIndex === 0}
         onClick={() => onSelect(chapter.days[startIndex-7])}><ChevronLeft aria-hidden="true" size={18} /></button>
@@ -189,7 +173,7 @@ export default function JourneyMap({titleRef, date, today, backup, direction, on
       <button type="button" aria-label="Next seven days" disabled={startIndex+7 >= chapter.days.length}
         onClick={() => onSelect(chapter.days[startIndex+7])}><ChevronRight aria-hidden="true" size={18} /></button>
     </div>
-    <div className="journey-days" key={week[0]} data-date-direction={direction} aria-label="Days">
+    <div className="journey-days" key={`week-${week[0]}`} data-date-direction={direction} aria-label="Days">
       {week.map(value => {
         const { done, total, recorded } = counts(value);
         const upcoming = value > today;
