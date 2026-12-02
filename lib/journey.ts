@@ -19,15 +19,15 @@ export function journeyYear(date: string) {
 // Numbers identify Cadence destinations. The two unnumbered landmarks make
 // winter Ordinary Time and the Paschal Triduum reachable on the same trail.
 const itinerary = {
-  advent: { title: 'Advent', number: 1, art: 'advent', note: 'The Church year opens on the First Sunday of Advent, the Sunday nearest November 30.' },
-  christmas: { title: 'Christmas', number: 2, art: 'christmas', note: 'Christmas begins on Christmas Eve at evening prayer and continues through the Baptism of the Lord.' },
-  winter: { title: 'Ordinary Time', number: null, art: 'ordinary-winter', note: 'After the Baptism of the Lord, Ordinary Time continues until Ash Wednesday.' },
-  lent: { title: 'Lent', number: 3, art: 'lent', note: 'From Ash Wednesday until the evening Mass of the Lord’s Supper on Holy Thursday.' },
-  triduum: { title: 'Easter Triduum', number: null, art: 'triduum', note: 'The Triduum opens with the evening Mass on Holy Thursday and closes with evening prayer on Easter Sunday.' },
-  easter: { title: 'Easter', number: 4, art: 'easter', note: 'The Easter Vigil celebrates the Resurrection. The fifty days from Easter Sunday through Pentecost form the Easter season.' },
-  summer: { title: 'Ordinary Time', number: 5, art: 'ordinary-green', note: 'Ordinary Time resumes on the Monday after Pentecost.' },
-  michael: { title: 'St. Michael’s Lent', number: 6, art: 'michael', note: 'A Franciscan devotion within Ordinary Time, from the Assumption to the eve of the feast of the Archangels.' },
-  autumn: { title: 'Ordinary Time', number: 7, art: 'autumn', note: 'The feast of the Archangels falls on September 29. Christ the King is celebrated on the final Sunday before Advent.' },
+  advent: { title: 'Advent', number: 1, art: 'advent', note: 'With Mary, the Church waits for Christ. A new year begins on these four Sundays of prayer and preparation for Christmas.' },
+  christmas: { title: 'Christmas', number: 2, art: 'christmas', note: 'God makes his home among us. From Christmas Eve through the Baptism of the Lord, the Church celebrates the child the shepherds found in Bethlehem.' },
+  winter: { title: 'Ordinary Time', number: null, art: 'ordinary-winter', note: 'After the Baptism of the Lord, the Gospels bring us to the beginning of Jesus’ public ministry. Ordinary Time follows his footsteps until Ash Wednesday.' },
+  lent: { title: 'Lent', number: 3, art: 'lent', note: 'Prayer, fasting and almsgiving make room for Christ. Lent leads from the ashes of Ash Wednesday to the evening Mass of the Lord’s Supper.' },
+  triduum: { title: 'Easter Triduum', number: null, art: 'triduum', note: 'At the table, at the cross and beside the empty tomb, the Church keeps watch with Christ. These three holy days stretch from Thursday evening to Easter evening.' },
+  easter: { title: 'Easter', number: 4, art: 'easter', note: 'At the Vigil the Church sings Alleluia again. The joy of the Resurrection fills fifty days, from Easter Sunday to the gift of the Holy Spirit at Pentecost.' },
+  summer: { title: 'Ordinary Time', number: 5, art: 'ordinary-green', note: 'After Pentecost the Church returns to green. Sunday by Sunday, Jesus’ parables give us ways to love our neighbors in the middle of an ordinary week.' },
+  michael: { title: 'St. Michael’s Lent', number: 6, art: 'michael', note: 'From the Assumption to the eve of the Archangels’ feast, this Franciscan devotion makes time for prayer and penance within Ordinary Time.' },
+  autumn: { title: 'Ordinary Time', number: 7, art: 'autumn', note: 'The feast of the Archangels opens this stretch of the pilgrim road. As Advent draws near, the Church celebrates Christ the King on the final Sunday of the year.' },
 } as const;
 
 type Part = keyof typeof itinerary;

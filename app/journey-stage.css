@@ -19,6 +19,17 @@
   font: 500 clamp(1.9rem, 6.8vw, 2.75rem)/1.1 Georgia, serif;
   letter-spacing: -.045em;
 }
+.db-shell .journey-stage .journey-mast .journey-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .55rem;
+  padding: .25rem .2rem;
+  background: transparent;
+  border: 0;
+  color: #fff4df;
+  font: 500 1.25rem/1.15 Georgia, serif;
+}
 .journey-stage .journey-viewport {
   min-height: 0;
   width: 100%;
@@ -31,8 +42,7 @@
   user-select: none;
 }
 .journey-stage .journey-viewport::-webkit-scrollbar { display: none; }
-.journey-stage .journey-trail,
-.journey-map[data-enlarged=true] .journey-stage .journey-trail {
+.journey-map .journey-stage .journey-trail {
   margin-inline: auto;
   flex: none;
   width: auto;
@@ -41,12 +51,6 @@
   min-width: 0;
   transform: rotateY(var(--map-tilt, 0deg)) rotateX(var(--map-pitch, 0deg));
   transition: transform .16s ease-out;
-}
-.journey-map[data-enlarged=false] .journey-stage .journey-viewport { display: flex; }
-.journey-map[data-enlarged=false] .journey-stage .journey-trail {
-  margin: auto;
-  width: min(100%, calc((100svh - 16rem) * 1.5));
-  height: auto;
 }
 .journey-stage .journey-landing {
   display: flex;
@@ -72,8 +76,8 @@
 .journey-details-link strong { display: block; font: 500 clamp(1.25rem, 4vw, 1.65rem)/1.1 Georgia, serif; }
 .db-shell .journey-details-link small { display: flex; align-items: center; gap: .35rem; color: #edcea2; margin-top: .3rem; }
 @media (hover: hover) {
-  .journey-map[data-enlarged=true] .journey-viewport { cursor: grab; }
-  .journey-map[data-enlarged=true] .journey-viewport:active { cursor: grabbing; }
+  .journey-map .journey-viewport { cursor: grab; }
+  .journey-map .journey-viewport:active { cursor: grabbing; }
 }
 @media (prefers-reduced-motion: reduce) {
   .journey-stage .journey-trail { transform: none !important; }
@@ -107,3 +111,11 @@
 @media (prefers-reduced-motion: reduce) {
   .journey-scene-layer[data-leaving] { visibility: hidden; }
 }
+
+.journey-stage .journey-details-link[hidden] { display: none; }
+.journey-stage[data-phase=scene] .journey-paging { width: 100%; justify-content: space-between; }
+.db-shell .journey-stage[data-phase=scene] .journey-paging button:last-child {
+  width: auto; min-width: 44px; padding-inline: .8rem;
+  display: flex; align-items: center; gap: .5rem; border-radius: 2rem;
+}
+.journey-next-name:empty { display: none; }

@@ -76,7 +76,6 @@
 
 .db-shell .journey-destination button { background:var(--map-signal); color:#21170c; padding-inline:1rem; font-weight:750; }
 
-.journey-trail { image-rendering: pixelated; }
 .journey-trail button[aria-current]::after {
   content: '';
   position: absolute;
@@ -195,16 +194,7 @@
 .journey-days, .journey-links, .journey-destination { padding-inline: var(--gutter); }
 .journey-destination { padding-block: 1rem; }
 .journey-map-controls { display: flex; align-items: center; gap: .45rem; }
-.db-shell .journey-map .journey-scale {
-  display: grid; place-items: center; width: 44px; border-radius: 50%;
-  color: #f8eedf; background: #211e31cf; border-color: #bba1d151;
-}
 .journey-viewport { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: #88769b #262232; }
-.journey-map[data-enlarged=true] .journey-trail { width: max(155%, min(120svh, 850px)); }
-.journey-map[data-enlarged=true] .journey-chapter {
-  display: flex; align-items: center; width: fit-content;
-  max-width: calc(100% - 2 * var(--gutter)); margin-top: .65rem;
-}
 
 .journey-mast .journey-year-range {
   flex-basis: 100%;

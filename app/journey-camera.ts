@@ -145,13 +145,21 @@ export function createJourneyCamera(viewport: HTMLElement, plane: HTMLElement, c
   return {
     travel(to: number, onArrival: () => void) {
       cancelAnimationFrame(frame);
+      const wasTraveling = arrived !== undefined;
       destination = stops[to];
       arrived = onArrival;
       if (reduce.matches || document.hidden || !plane.clientWidth || !plane.clientHeight) {
         finishImmediately();
         return;
       }
-      const start = distance, end = destination;
+      const end = destination;
+      let start = distance;
+      if (start === end && !wasTraveling) {
+        // When the selected pin is tapped, enter along its own approach. The
+        // hilltop at the start of the year is reached uphill from the first leg.
+        const adjacent = stops[to === 0 ? 1 : to - 1];
+        start += Math.sign(adjacent - end) * Math.min(112, Math.abs(adjacent - end) * .7);
+      }
       const startingPose = pose;
       const direction = Math.sign(end - start);
       const duration = direction ? 970 + 680 * Math.sqrt(Math.abs(end - start) / routeLength) : 710;
@@ -167,7 +175,8 @@ export function createJourneyCamera(viewport: HTMLElement, plane: HTMLElement, c
         const point = pointAt(distance);
         const cover = Math.max(1, viewport.clientWidth / plane.clientWidth, viewport.clientHeight / plane.clientHeight);
         const cruise = mix(startingPose.zoom, 1.12 * cover, ease(t / .3));
-        const zoom = mix(cruise, 2.65 * cover, arrival);
+        // Hand off to the destination painting before the map loses definition.
+        const zoom = mix(cruise, 1.55 * cover, arrival);
         const target = cameraPose(point, zoom);
         const catchUp = ease(t / .27);
         move({ x: mix(startingPose.x, target.x, catchUp), y: mix(startingPose.y, target.y, catchUp), zoom });

@@ -1,137 +1,161 @@
 .journey-arrival {
-  --arrival-lamp: 71% 39%;
-  --arrival-tint: #ffd58d;
   position: absolute;
   inset: 0;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   container-type: size;
-  background: #211c30;
-  color: #fff6e7;
-  animation: journey-arrive .78s cubic-bezier(.18,.72,.24,1) both;
+  background: #19171d;
+  color: #fff5e5;
+  animation: journey-arrive .65s cubic-bezier(.18,.72,.24,1) both;
 }
 @keyframes journey-arrive {
   from { clip-path: circle(0% at var(--arrival-x, 50%) var(--arrival-y, 50%)); }
   to { clip-path: circle(150% at var(--arrival-x, 50%) var(--arrival-y, 50%)); }
 }
-/* Carry the light and color of the painting into the portrait frame. */
-.journey-map .journey-stage .journey-arrival .journey-arrival-atmosphere {
-  position: absolute;
-  inset: -8%;
-  width: auto;
-  height: auto;
-  aspect-ratio: auto;
-  background-size: cover;
-  background-position: center;
-  filter: blur(21px) saturate(.9) brightness(.75);
-  image-rendering: auto;
-}
-.journey-arrival::before {
-  content: '';
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(0deg, #15101eab, transparent 26%, transparent 82%, #19141e38);
-}
 .journey-arrival-picture {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin-block-end: -1rem;
+  container-type: size;
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 .journey-arrival-picture::-webkit-scrollbar { display: none; }
-.journey-map .journey-stage .journey-arrival .journey-arrival-print {
-  position: relative;
-  flex: none;
-  margin-inline: auto;
-  width: calc(100cqh * var(--arrival-ratio));
+.journey-arrival .journey-arrival-print {
+  width: max(100%, calc(100cqh * var(--arrival-ratio)));
   height: 100%;
-  aspect-ratio: var(--arrival-ratio);
-  max-width: none;
-  background-size: contain;
-  background-repeat: no-repeat;
+  aspect-ratio: auto;
+  background-size: cover;
   background-position: center;
-  align-self: center;
-  animation: journey-arrival-settle 1.2s cubic-bezier(.18,.76,.22,1) both;
+  image-rendering: auto;
 }
-.journey-map .journey-stage .journey-arrival .journey-arrival-picture[data-fit=true] .journey-arrival-print {
-  width: min(100cqw, calc(100cqh * var(--arrival-ratio)));
+.journey-arrival-picture[data-preview] {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #463b4a, #29232e 62%, #19171d);
+}
+.journey-arrival-picture[data-preview] .journey-arrival-print {
+  width: min(80cqw, calc(78cqh * var(--arrival-ratio)), var(--arrival-card-width), 26rem);
   height: auto;
+  aspect-ratio: var(--arrival-ratio);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #d7be8e68, 0 .5rem 2rem #0f0d1355;
 }
-.journey-stage .journey-arrival-print img { object-fit: contain; object-position: center; }
-.journey-arrival[data-part=christmas] .journey-chapter-frame {
+.db-shell .journey-map .journey-arrival-print img {
+  object-fit: cover;
+  object-position: var(--arrival-position, center);
+  image-rendering: auto;
+}
+.journey-arrival[data-part=advent] { --arrival-position: center top; }
+.journey-arrival[data-part=christmas] { --arrival-position: center 73%; }
+.journey-arrival-print img[hidden], .journey-arrival-print img[data-loaded=false] { visibility: hidden; }
+.journey-arrival[data-part=christmas] .journey-arrival-print {
   background-image: url('./journey-previews/arrival-christmas.webp?inline');
 }
-@keyframes journey-arrival-settle {
-  from { transform: scale(1.12); filter: brightness(1.13); }
-  to { transform: none; filter: none; }
+.journey-arrival-caption {
+  position: relative;
+  flex: none;
+  background: #19171d;
 }
-.journey-arrival[data-part=christmas] { --arrival-lamp: 53% 69%; }
-.journey-arrival[data-part=winter] { --arrival-lamp: 54% 78%; --arrival-tint: #9feaf7; }
-.journey-arrival[data-part=lent] { --arrival-lamp: 56% 56%; }
-.journey-arrival[data-part=triduum] { --arrival-lamp: 35% 30%; }
-.journey-arrival[data-part=easter] { --arrival-lamp: 52% 25%; --arrival-tint: #ffe0a0; }
-.journey-arrival[data-part=summer] { --arrival-lamp: 55% 75%; --arrival-tint: #b6f9fe; }
-.journey-arrival[data-part=michael] { --arrival-lamp: 54% 46%; }
-.journey-arrival[data-part=autumn] { --arrival-lamp: 75% 60%; }
-.journey-arrival-light {
+.journey-arrival-caption::before {
+  content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 8% 13% at var(--arrival-lamp), var(--arrival-tint), transparent);
-  opacity: 0;
-  mix-blend-mode: screen;
-  animation: journey-scene-light 3s .25s ease-in-out 2;
-}
-@keyframes journey-scene-light { 40% { opacity: .32; } }
-.journey-arrival-touchdown {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
+  inset: auto 0 100%;
+  height: clamp(1.5rem, 5cqh, 3rem);
+  background: linear-gradient(0deg, #19171d, #19171d9e 34%, transparent);
   pointer-events: none;
-  background: radial-gradient(circle at var(--arrival-x, 50%) var(--arrival-y, 50%), #fff0c8, #ffe2aa8a 4%, #ffd99c26 20%, transparent 58%);
-  animation: journey-light-falloff .78s ease-out both;
 }
-@keyframes journey-light-falloff { from { opacity: .85; } to { opacity: 0; } }
-.db-shell .journey-stage :is(.journey-arrival-back, .journey-arrival-fit) {
-  position: absolute;
-  z-index: 4;
-  inset: .85rem auto auto var(--gutter);
-  display: inline-flex;
+.journey-arrival-copy {
+  max-height: 82cqh;
+  overflow: auto;
+  scrollbar-color: #998b7a transparent;
+  padding: .2rem var(--gutter) .85rem;
+}
+.db-shell .journey-arrival .journey-arrival-place {
+  display: flex;
   align-items: center;
-  gap: .4rem;
+  gap: .6rem;
+  color: #efcb92;
+  font-size: .68rem;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.journey-arrival-place::before {
+  content: '';
+  width: 1.65rem;
+  height: 1px;
+  background: currentColor;
+}
+.db-shell .journey-map .journey-arrival h2 {
+  margin: .25rem 0 .25rem;
+  color: #fff7eb;
+  font: 400 clamp(2rem, 7cqw, 3.3rem)/1.08 Georgia, serif;
+  letter-spacing: -.045em;
+}
+.db-shell .journey-arrival .journey-arrival-dates {
+  color: #e8cfae;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.db-shell .journey-arrival .journey-arrival-note {
+  max-width: 60ch;
+  margin: .55rem 0 .65rem;
+  color: #eee7e2;
+  font-size: .94rem;
+  line-height: 1.45;
+}
+.journey-arrival-practices, .journey-arrival-release {
+  border-top: 1px solid #e6cda242;
+}
+.db-shell .journey-arrival-practices > summary, .db-shell .journey-arrival .journey-arrival-release {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
   min-height: 44px;
-  border: 1px solid #d2bc9e62;
-  border-radius: 99px;
-  background: #201d2ddc;
-  color: #fff7e5;
-  padding: .35rem .85rem;
-  font-size: .85rem;
+  color: #f0d3ab;
+  font-size: .88rem;
 }
-.db-shell .journey-stage .journey-arrival-fit {
-  inset: .85rem var(--gutter) auto auto;
-  justify-content: center;
-  width: 44px;
-  padding: 0;
-}
-.db-shell .journey-arrival .journey-arrival-caption {
-  position: absolute;
-  z-index: 3;
-  left: var(--gutter);
-  bottom: 1.25rem;
+.journey-arrival-practices > summary { list-style: none; }
+.journey-arrival-practices > summary::-webkit-details-marker { display: none; }
+.db-shell .journey-arrival-practices > summary::after { content: none; }
+.journey-practices-chevron { margin-inline-start: auto; }
+.journey-arrival-practices[open] .journey-practices-chevron { transform: rotate(180deg); }
+.journey-arrival .journey-plan {
   margin: 0;
-  color: #fff3dd;
-  font: 500 clamp(1.65rem, 5vw, 2.65rem)/1.1 Georgia, serif;
-  letter-spacing: -.035em;
-  text-shadow: 0 1px 8px #17111c, 0 1px 3px #17111c;
-  pointer-events: none;
+  padding: 0 0 .6rem;
+  border: 0;
+  background: transparent;
 }
+.journey-arrival .journey-plan h3 { display: none; }
+.journey-arrival .journey-plan ul { margin: 0 0 .5rem; }
+.db-shell .journey-arrival .journey-plan small { color: #dfc6a5; }
+.db-shell .journey-arrival .journey-plan textarea { color: #fff6e7; background: #252128; }
+.db-shell .journey-arrival :focus-visible { outline-color: #f5d8a9; outline-offset: -3px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .journey-arrival, .journey-map .journey-stage .journey-arrival .journey-arrival-print,
-  .journey-arrival-light, .journey-arrival-touchdown { animation: none; }
-  .journey-arrival-touchdown { opacity: 0; }
+  .journey-arrival { animation: none; }
+}
+
+/* Keep a wide, shallow window from cropping a full scene to a strip. */
+@media (min-width: 600px) and (max-height: 700px) {
+  .journey-arrival {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .journey-arrival-picture { min-width: 0; margin: 0; }
+  .journey-arrival-caption { display: grid; align-items: center; min-height: 0; }
+  .journey-arrival-caption::before {
+    inset: 0 100% 0 auto;
+    width: 2.5rem;
+    height: auto;
+    background: linear-gradient(90deg, transparent, #19171d);
+  }
+  .journey-arrival-copy { padding-block: .75rem; max-height: 100cqh; }
 }
