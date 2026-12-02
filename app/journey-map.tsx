@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { preload } from 'react-dom';
-import { ArrowDown, ArrowLeft, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, Cross, Dot, Leaf } from 'lucide-react';
+import { ArrowDown, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, Cross, Dot, Leaf } from 'lucide-react';
 import { dateLabel, dayProgress, type Backup } from '../lib/daybook';
 import { adventStart, journeyChapters, journeyYear, trailStops, type Chapter } from '../lib/journey';
 import type { SeasonalData } from '../lib/season-routines';
@@ -130,12 +130,17 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
   }, [chapterKey, position]);
 
   useLayoutEffect(() => {
-    if (phase === 'scene' && focusOnArrival.current) {
+    if (phase === 'scene') {
+      // A lower map pin can be visible while the top of the new painting is offscreen.
+      stage.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      if (!focusOnArrival.current) return;
       focusOnArrival.current = false;
       stage.current?.querySelector<HTMLButtonElement>('[data-journey-back]')?.focus({ preventScroll: true });
     } else if (phase === 'map' && focusOnReturn.current) {
       focusOnReturn.current = false;
-      plane.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      const pin = plane.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      pin?.focus({ preventScroll: true });
+      pin?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     }
   }, [phase, scene]);
 
@@ -164,10 +169,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
       onKeyDown={event => { if (event.key === 'Escape' && phase !== 'map') returnToMap(true); }}>
       <header className="journey-mast">
         <div className="db-header-copy">
-          <h1 className={phase === 'scene' ? 'sr-only' : undefined} ref={titleRef} tabIndex={-1}>Journey</h1>
-          {phase === 'scene' && <button type="button" className="journey-back" data-journey-back onClick={() => returnToMap(true)}>
-            <ArrowLeft size={18} strokeWidth={1.6} aria-hidden="true" /> Back to map
-          </button>}
+          <h1 ref={titleRef} tabIndex={-1}>Journey</h1>
         </div>
         <div className="journey-map-controls">
           <div className="journey-year">
@@ -207,7 +209,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
           inert={phase !== 'scene'} onAnimationEnd={event => {
             if (phase !== 'scene' && event.animationName === 'journey-leave-scene') setScene(null);
           }}>
-          <JourneyArrival chapter={scene} dateRange={sceneDates.dateRange} released={sceneDates.released} releaseLabel={sceneDates.releaseLabel}
+          <JourneyArrival chapter={scene} onBack={() => returnToMap(true)} dateRange={sceneDates.dateRange} released={sceneDates.released} releaseLabel={sceneDates.releaseLabel}
             today={today} date={scene.days.includes(date) ? date : scene.days[0]} seasonal={seasonal} />
         </div>}
       </div>

@@ -409,7 +409,7 @@ body:has(.db-shell) { background: #090d10; }
 .db-shell .db-training-tools, .db-shell .db-recent-journey details { margin-top:1rem; }
 .db-shell :is(.db-progress-tools,.db-training-tools)>summary { min-height:44px; align-content:center; cursor:pointer; }
 .db-shell .db-recent-season { border-inline-start:2px solid #8bc8bc; padding-inline-start:.85rem; line-height:1.6; }
-.db-shell[data-view=today] .db-header::before, .db-shell .journey-map img { image-rendering:pixelated; }
+.db-shell[data-view=today] .db-header::before { image-rendering:pixelated; }
 
 /* The mountain and lake each lead into a single task surface. */
 .db-shell:is([data-view=training],[data-view=progress]) {

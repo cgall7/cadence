@@ -19,17 +19,6 @@
   font: 500 clamp(1.9rem, 6.8vw, 2.75rem)/1.1 Georgia, serif;
   letter-spacing: -.045em;
 }
-.db-shell .journey-stage .journey-mast .journey-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: .55rem;
-  padding: .25rem .2rem;
-  background: transparent;
-  border: 0;
-  color: #fff4df;
-  font: 500 1.25rem/1.15 Georgia, serif;
-}
 .journey-stage:not([data-phase=scene]) {
   height: auto;
   min-height: 0;
@@ -84,6 +73,7 @@
 }
 .journey-theater > .journey-viewport { height: 100%; }
 .journey-theater .journey-trail canvas { z-index: 2; }
+.journey-trail button { scroll-margin-block-end: calc(5rem + env(safe-area-inset-bottom)); }
 .journey-stage[data-phase=travel] .journey-viewport,
 .journey-stage[data-phase=scene] .journey-viewport { overflow: hidden; }
 .journey-stage[data-phase=travel] .journey-trail button span,

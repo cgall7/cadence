@@ -12,7 +12,7 @@
 }
 #journey-season-details .journey-chapter-frame {
   width: 100%;
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 9 / 4;
   max-height: 14rem;
 }
 .journey-postcard-copy { padding: .95rem 1.15rem 1.15rem; }
