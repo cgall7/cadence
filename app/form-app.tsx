@@ -1,13 +1,19 @@
 'use client';
-import { useState,useEffect,useRef, type ReactNode, type FormEvent } from 'react';
+import { useCallback,useState,useEffect,useMemo,useRef, type ReactNode } from 'react';
 import { Activity,ArrowDownLeft,ArrowDownRight,ArrowLeft,ArrowRight,ArrowUpRight,BarChart3,Check,CheckCheck,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,Copy,Download,Droplet,Dumbbell,Flame,Footprints,Heart,LayoutGrid,Leaf,Link2,Loader2,Lock,Menu,MoreHorizontal,Plus,Salad,Scale,Search,Settings2,ShieldCheck,Sparkles,Sun,Target,Trash2,Utensils,X } from 'lucide-react';
-import {dateKey,parseDay,shiftDay,compareEntriesChronologically,convertWeight,weightLimit,isCalendarDate,MIN_CALENDAR_DATE,MAX_CALENDAR_DATE,defaults,emptyState,demoState,foods,totals,type HealthState,type Entry,type Profile} from '../lib/form-data';
-import {loadLocalJournal,saveLocalJournal,LocalConflictError,requestPersistentStorage,replaceDamagedLocalJournal} from '../lib/local-journal';
+import {dateKey,parseDay,shiftDay,convertWeight,weightLimit,isCalendarDate,MIN_CALENDAR_DATE,MAX_CALENDAR_DATE,defaults,emptyState,demoState,foods,indexJournalEntries,totalsForDay,type HealthState,type Entry,type Profile} from '../lib/form-data';
+import {loadLocalJournal,saveLocalJournal,LocalConflictError,requestPersistentStorage,replaceDamagedLocalJournal,type LocalJournalSnapshot} from '../lib/local-journal';
 import {registerPwa,subscribeOfflineStatus,type OfflineStatus} from '../lib/pwa';
 import {PrivacyPanel,MapleSharePanel} from './privacy-panel';
 function CadenceMark({size=24}:{size?:number}){return <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M47.6 16.4a22 22 0 1 0 0 31.2" stroke="currentColor" strokeWidth="7" strokeLinecap="round"/><circle cx="49" cy="32" r="3.5" fill="currentColor" opacity=".4"/></svg>};
 type Tab='Today'|'Food diary'|'Activity'|'Progress'|'Goals';
 type Modal='water'|'food'|'exercise'|'weight'|'settings'|'start'|'maple'|'quick'|'privacy'|null;
+const journalEditors: readonly Modal[] = ['food','exercise','weight','water','settings','start'];
+type JournalView = { data: HealthState; version: number | null; demo: boolean; loaded: boolean };
+
+function toJournalView(snapshot: LocalJournalSnapshot): JournalView {
+ return { data: snapshot.state ?? demoState(), version: snapshot.version, demo: snapshot.state === null, loaded: true };
+}
 const nav=[{label:'Today' as Tab,icon:LayoutGrid},{label:'Food diary' as Tab,icon:Utensils},{label:'Activity' as Tab,icon:Activity},{label:'Progress' as Tab,icon:BarChart3},{label:'Goals' as Tab,icon:Target}];
 const fmt=(n:number)=>Math.round(n).toLocaleString();
 const fmtMacro=(n:number)=>Number(n.toFixed(1)).toLocaleString();
@@ -24,20 +30,143 @@ export default function FormApp(){
  return ready?<AppContent/>:<div className="app-loading"><span className="brand-mark"><CadenceMark size={25}/></span><strong>cadence</strong><p>Find your daily rhythm.</p><Loader2 size={18} className="spin"/></div>;
 }
 function AppContent(){
- const [data,setData]=useState<HealthState>(()=>demoState());const [demo,setDemo]=useState(true);const [loaded,setLoaded]=useState(false);const [storageAvailable,setStorageAvailable]=useState(false);const [offlineStatus,setOfflineStatus]=useState<OfflineStatus|null>(null);const [online,setOnline]=useState(true);const bus=useRef<BroadcastChannel|null>(null);const [saving,setSaving]=useState(false);const version=useRef(0);const pending=useRef(false);
+ const [journal,setJournal]=useState<JournalView>(()=>({data:demoState(),version:null,demo:true,loaded:false}));
+ const {data,demo,loaded,version}=journal;
+ const storageAvailable=version!==null;
+ const latestJournal=useRef(journal);
+ const showJournal=useCallback((next:JournalView)=>{
+  latestJournal.current=next;
+  setJournal(next);
+ },[]);
+ const [offlineStatus,setOfflineStatus]=useState<OfflineStatus|null>(null);const [online,setOnline]=useState(true);const bus=useRef<BroadcastChannel|null>(null);const [saving,setSaving]=useState(false);const pending=useRef(false);
+ const flushJournalRefresh=useRef<()=>void>(()=>{});
  const [undo,setUndo]=useState<{entry:Entry;action:'restore'|'remove'}|null>(null);const [activityType,setActivityType]=useState('Walking');
  const [privacyWorking,setPrivacyWorking]=useState(false);const modalRef=useRef<Modal>(null);const workRef=useRef(false);workRef.current=privacyWorking;
  const [tab,setTab]=useState<Tab>('Today');const [selected,setSelected]=useState(dateKey());const [modal,setModal]=useState<Modal>(null);const [toast,setToast]=useState('');const [menu,setMenu]=useState(false);const [meal,setMeal]=useState<Entry['meal']>('Breakfast');const [period,setPeriod]=useState(7);const [syncError,setSyncError]=useState('');
  modalRef.current=modal;
  useEffect(()=>{if(modal){setToast('');setUndo(null)}},[modal]);
  const closeModal=()=>{if(!pending.current&&!workRef.current)setModal(null)};
- const current=totals(data.entries,selected),p=data.profile;const isToday=selected===dateKey();const weights=data.entries.filter(e=>e.type==='weight'&&e.date<=selected).sort(compareEntriesChronologically);const latest=weights.at(-1)?.amount;const first=weights[0]?.amount;const remaining=p.calorieGoal-current.calories;
+ const journalEntries=useMemo(()=>indexJournalEntries(data.entries),[data.entries]);
+ const dayEntries=journalEntries.entriesOn(selected);
+ const current=useMemo(()=>totalsForDay(dayEntries),[dayEntries]);
+ const weights=useMemo(()=>journalEntries.weights.filter(entry=>entry.date<=selected),[journalEntries,selected]);
+ const waterEntries=modal==='water'?dayEntries.filter(entry=>entry.type==='water'):[];
+ const p=data.profile;const isToday=selected===dateKey();const latest=weights.at(-1)?.amount;const first=weights[0]?.amount;const remaining=p.calorieGoal-current.calories;
  const flash=(s:string)=>{setToast(s)};useEffect(()=>{if(!toast)return;const t=setTimeout(()=>{setToast('');setUndo(null)},6500);return()=>clearTimeout(t)},[toast]);
- useEffect(()=>{let active=true;loadLocalJournal().then(snapshot=>{if(!active)return;version.current=snapshot.version;setStorageAvailable(true);if(snapshot.state){setData(snapshot.state);setDemo(false)}}).catch(e=>{if(active)setSyncError(e instanceof Error?e.message:'Local storage could not be opened. Your records have not been overwritten.');}).finally(()=>{if(active)setLoaded(true)});return()=>{active=false}},[]);
  useEffect(()=>{const stop=subscribeOfflineStatus(setOfflineStatus);void registerPwa();const connectivity=()=>setOnline(navigator.onLine);connectivity();window.addEventListener('online',connectivity);window.addEventListener('offline',connectivity);return()=>{stop();window.removeEventListener('online',connectivity);window.removeEventListener('offline',connectivity)}},[]);
- useEffect(()=>{let active=true;async function refresh(){if(pending.current||document.visibilityState!=='visible')return;try{const snapshot=await loadLocalJournal();if(active&&!pending.current&&snapshot.version!==version.current){version.current=snapshot.version;setUndo(null);if(['food','exercise','weight','water','settings','start'].includes(modalRef.current??'')){setModal(null);setToast('Your journal changed in another window. Reopen the form to use the latest values.')}setData(snapshot.state??demoState());setDemo(!snapshot.state);setStorageAvailable(true);setSyncError('')}}catch(e){if(active)setSyncError(e instanceof Error?e.message:'Could not reopen the local journal.')}}if(typeof BroadcastChannel!=='undefined'){bus.current=new BroadcastChannel('form-local-journal');bus.current.onmessage=()=>void refresh()}window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{active=false;bus.current?.close();bus.current=null;window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}},[]);
- async function save(next:HealthState,real=false){if(pending.current)return false;if(!loaded||!storageAvailable){flash('Local storage is not ready. Your records have not been changed.');return false}if(demo&&!real){setData(next);flash('Preview updated. Start tracking to save on this device.');return true}pending.current=true;setSaving(true);try{const snapshot=await saveLocalJournal(next,version.current);setData(snapshot.state);version.current=snapshot.version;setDemo(false);setSyncError('');bus.current?.postMessage({version:snapshot.version});if(real)void requestPersistentStorage();return true}catch(e){if(e instanceof LocalConflictError){try{const current=await loadLocalJournal();version.current=current.version;setUndo(null);if(['food','exercise','weight','water','settings','start'].includes(modalRef.current??''))setModal(null);if(current.state){setData(current.state);setDemo(false)}}catch{}}flash(e instanceof Error?e.message:'Unable to save on this device.');return false}finally{pending.current=false;setSaving(false)}}
- async function restoreJournal(next:HealthState){if(storageAvailable){const saved=await save(next,true);if(saved)setUndo(null);return saved}if(pending.current)return false;pending.current=true;setSaving(true);try{const snapshot=await replaceDamagedLocalJournal(next);setUndo(null);setData(snapshot.state);version.current=snapshot.version;setDemo(false);setStorageAvailable(true);setSyncError('');bus.current?.postMessage({version:snapshot.version});return true}catch(e){flash(e instanceof Error?e.message:'Could not restore this journal.');return false}finally{pending.current=false;setSaving(false)}}
+ useEffect(()=>{
+  let active=true;
+  let reading=false;
+  let queued=false;
+  async function refresh() {
+   if (reading || pending.current) { queued=true; return; }
+   reading=true;
+   queued=false;
+   const previous=latestJournal.current;
+   try {
+    const snapshot=await loadLocalJournal();
+    if (!active) return;
+    if (pending.current || latestJournal.current!==previous) { queued=true; return; }
+    if (snapshot.version!==previous.version) {
+     setUndo(null);
+     if (journalEditors.includes(modalRef.current)) {
+      setModal(null);
+      setToast('Your journal changed in another window. Reopen the form to use the latest values.');
+     }
+     showJournal(toJournalView(snapshot));
+    }
+    setSyncError('');
+   } catch (error) {
+    if (!active || pending.current || latestJournal.current!==previous) return;
+    showJournal({...previous,version:null,loaded:true});
+    setSyncError(error instanceof Error?error.message:'Could not reopen the local journal.');
+   } finally {
+    reading=false;
+    if (active && queued && !pending.current) refreshWhenVisible();
+   }
+  }
+  function refreshWhenVisible() {
+   if (document.visibilityState==='visible') void refresh();
+  }
+  flushJournalRefresh.current=()=>{if(queued) refreshWhenVisible()};
+  let channel: BroadcastChannel | null = null;
+  try { channel=new BroadcastChannel('form-local-journal'); } catch {}
+  bus.current=channel;
+  if (channel) channel.onmessage=refreshWhenVisible;
+  window.addEventListener('focus',refreshWhenVisible);
+  document.addEventListener('visibilitychange',refreshWhenVisible);
+  void refresh();
+  return()=>{
+   active=false;
+   channel?.close();
+   bus.current=null;
+   flushJournalRefresh.current=()=>{};
+   window.removeEventListener('focus',refreshWhenVisible);
+   document.removeEventListener('visibilitychange',refreshWhenVisible);
+  };
+ },[showJournal]);
+
+ async function save(next:HealthState,real=false) {
+  if (pending.current) return false;
+  if (journal!==latestJournal.current) { flash(new LocalConflictError().message); return false; }
+  if (!loaded || version===null) { flash('Local storage is not ready. Your records have not been changed.'); return false; }
+  if (demo && !real) {
+   showJournal({...journal,data:next});
+   flash('Preview updated. Start tracking to save on this device.');
+   return true;
+  }
+  pending.current=true;
+  setSaving(true);
+  try {
+   const snapshot=await saveLocalJournal(next,version);
+   showJournal(toJournalView(snapshot));
+   setSyncError('');
+   bus.current?.postMessage({version:snapshot.version});
+   if (real) void requestPersistentStorage();
+   return true;
+  } catch (error) {
+   if (error instanceof LocalConflictError) {
+    try {
+     showJournal(toJournalView(await loadLocalJournal()));
+     setUndo(null);
+     if (journalEditors.includes(modalRef.current)) setModal(null);
+    } catch {}
+   }
+   flash(error instanceof Error?error.message:'Unable to save on this device.');
+   return false;
+  } finally {
+   pending.current=false;
+   setSaving(false);
+   flushJournalRefresh.current();
+  }
+ }
+
+ async function restoreJournal(next:HealthState) {
+  if (storageAvailable) {
+   const saved=await save(next,true);
+   if (saved) setUndo(null);
+   return saved;
+  }
+  if (pending.current) return false;
+  if (journal!==latestJournal.current) { flash(new LocalConflictError().message); return false; }
+  pending.current=true;
+  setSaving(true);
+  try {
+   const snapshot=await replaceDamagedLocalJournal(next);
+   setUndo(null);
+   showJournal(toJournalView(snapshot));
+   setSyncError('');
+   bus.current?.postMessage({version:snapshot.version});
+   return true;
+  } catch (error) {
+   flash(error instanceof Error?error.message:'Could not restore this journal.');
+   return false;
+  } finally {
+   pending.current=false;
+   setSaving(false);
+   flushJournalRefresh.current();
+  }
+ }
  async function addEntry(entry:Omit<Entry,'id'|'createdAt'|'date'>){const origin=modalRef.current;const e={...entry,name:entry.name.trim(),date:selected,id:crypto.randomUUID(),createdAt:new Date().toISOString()};if(await save({...data,entries:[...data.entries,e]})){setModal(m=>m===origin?null:m);if(!demo){if(entry.type==='water')setUndo({entry:e,action:'remove'});flash(entry.type==='water'?'Water added to your day.':'Added to your day.');}}}
  async function removeEntry(id:string){const entry=data.entries.find(e=>e.id===id);if(await save({...data,entries:data.entries.filter(e=>e.id!==id)})){setUndo(entry?{entry,action:'restore'}:null);flash('Entry removed.')}}
  function go(t:Tab){if(t==='Goals')setSelected(dateKey());setTab(t);setMenu(false);window.scrollTo({top:0,behavior:'smooth'})}
@@ -71,7 +200,7 @@ function AppContent(){
  </div><div className="page-footer"><span className="footer-brand"><Leaf size={14}/> Made for the whole you.</span><span>{demo?'Preview with example data · Nothing here is a personal recommendation':'Find your daily rhythm.'}</span></div></>}
  {tab==='Food diary'&&<div className="diary-layout"><div><div className="section-title"><h2>{isToday?'Today’s nourishment':dateLabel}</h2><button className="button primary" onClick={()=>setModal('food')}><Plus size={17}/>Log food</button></div>{(['Breakfast','Lunch','Dinner','Snacks'] as const).map(m=>{const list=current.food.filter(f=>f.meal===m);return <section className="card meal-section" key={m}><Heading icon={m==='Breakfast'?Sun:m==='Snacks'?Leaf:Utensils} title={m} right={<div className="meal-right"><span>{fmt(list.reduce((a,e)=>a+(e.calories||0),0))} kcal</span><button className="icon-button" aria-label={'Add '+m} onClick={()=>{setMeal(m);setModal('food')}}><Plus size={18}/></button></div>}/>{list.length?<FoodRows entries={list}/>:<button className="empty-meal" onClick={()=>{setMeal(m);setModal('food')}}><Plus size={15}/>Add something delicious</button>}</section>})}</div><div className="diary-side"><section className="card"><Heading icon={Flame} title="Your daily nutrition"/><div className="diary-calories"><strong>{fmt(current.calories)}</strong><span>of {fmt(p.calorieGoal)} kcal</span></div><MacroBars/><p className="quiet-note">Food library values are estimates. Use a package label for precise nutrition.</p></section><WaterCard/><section className="tip-card"><Leaf size={22}/><h3>More awareness.<br/>Less overthinking.</h3><p>A food diary is a tool to notice your habits. There’s no perfect day to chase.</p></section></div></div>}
  {tab==='Activity'&&<><div className="activity-summary"><section className="card"><span className="metric-label"><Activity size={17}/>Active time</span><div className="big-stat">{current.minutes}<span>min</span></div><div className="track peach"><div style={{width:Math.min(current.minutes/p.activityGoal*100,100)+'%'}}/></div><p>{Math.max(p.activityGoal-current.minutes,0)} minutes to your daily goal</p></section><section className="card"><span className="metric-label"><Flame size={17}/>Energy burned</span><div className="big-stat">{fmt(current.burned)}<span>kcal</span></div><p>Estimates from your logged activity</p></section><section className="card"><span className="metric-label"><CheckCheck size={17}/>Showed up for yourself</span><div className="big-stat">{current.exercise.length}<span>sessions</span></div><p>Every bit of movement belongs here.</p></section></div><div className="section-title spaced"><h2>Your movement</h2><button className="button primary" onClick={()=>setModal('exercise')}><Plus size={18}/>Log activity</button></div><section className="card workout-list">{current.exercise.length?current.exercise.map(e=><div className="workout-row" key={e.id}><span className="workout-icon">{e.name.toLowerCase().includes('walk')?<Footprints size={25}/>:<Dumbbell size={25}/>}</span><div><h3>{e.name}</h3><p>{e.duration} minutes · {parseDay(e.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p></div><span className="workout-energy"><Flame size={15}/>{e.calories} kcal</span><button className="icon-button" aria-label={'Delete '+e.name} onClick={()=>removeEntry(e.id)}><Trash2 size={16}/></button></div>):<div className="empty-inline"><Footprints size={34}/><p>Your next little win starts here.</p><span>Log a walk, workout, stretch, or anything that got you moving.</span></div>}</section><div className="section-title spaced"><h2>Find your rhythm</h2><span className="subtle">A few ways to get started</span></div><div className="movement-options">{[{title:'A breath of fresh air',sub:'Walking',icon:Footprints},{title:'Build a little strength',sub:'Strength training',icon:Dumbbell},{title:'Time to unwind',sub:'Yoga & stretching',icon:Heart}].map(x=><button className="card movement-option" key={x.title} onClick={()=>{setActivityType(x.sub);setModal('exercise')}}><x.icon size={31} strokeWidth={1.3}/><h3>{x.title}</h3><span>{x.sub}<ArrowUpRight size={17}/></span></button>)}</div></>}
- {tab==='Progress'&&<><div className="section-title"><h2>A view of your journey</h2><div className="segmented">{[7,14,30].map(n=><button className={period===n?'selected':''} aria-pressed={period===n} onClick={()=>setPeriod(n)} key={n}>{n} days</button>)}</div></div><div className="progress-grid"><section className="card progress-weight"><Heading icon={Scale} title="Weight over time" right={<button className="button outline small-button" onClick={()=>setModal('weight')}><Plus size={15}/>Check in</button>}/><div className="big-stat">{latest?.toFixed(1)??'—'}<span>{p.unit}</span></div><p className="subtle">Your latest check-in · Goal {Number(p.weightGoal.toFixed(1))} {p.unit}</p><WeightChart large/></section><section className="card"><Heading icon={Flame} title="Daily nourishment"/><div className="bar-chart">{Array.from({length:period},(_,i)=>shiftDay(selected,-period+1+i)).map(d=>{const t=totals(data.entries,d);return <div className="bar-column" role="img" aria-label={`${d}: ${t.calories} calories logged`} key={d} title={`${d}: ${t.calories} kcal`}><div className="bar-outer"><div style={{height:Math.min(t.calories/(p.calorieGoal*1.3)*100,100)+'%'}}/></div>{period<=7&&<span>{parseDay(d).toLocaleDateString('en-US',{weekday:'narrow'})}</span>}</div>})}</div><div className="chart-legend"><i className="dot green"/>Calories logged <span>Goal: {fmt(p.calorieGoal)} / day</span></div></section></div><section className="card weight-history"><Heading icon={Scale} title="Your check-ins" right={<span className="subtle">{weights.length} entries</span>}/>{weights.length?[...weights].reverse().slice(0,12).map(e=><div className="history-row" key={e.id}><span>{parseDay(e.date).toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric'})}</span><strong>{e.amount?.toFixed(1)} {p.unit}</strong><button className="icon-button" aria-label={'Delete weight on '+e.date} onClick={()=>removeEntry(e.id)}><Trash2 size={15}/></button></div>):<div className="empty-inline"><p>Your first check-in is the beginning.</p><button className="text-button" onClick={()=>setModal('weight')}>Log your weight <Plus size={15}/></button></div>}</section></>}
+ {tab==='Progress'&&<><div className="section-title"><h2>A view of your journey</h2><div className="segmented">{[7,14,30].map(n=><button className={period===n?'selected':''} aria-pressed={period===n} onClick={()=>setPeriod(n)} key={n}>{n} days</button>)}</div></div><div className="progress-grid"><section className="card progress-weight"><Heading icon={Scale} title="Weight over time" right={<button className="button outline small-button" onClick={()=>setModal('weight')}><Plus size={15}/>Check in</button>}/><div className="big-stat">{latest?.toFixed(1)??'—'}<span>{p.unit}</span></div><p className="subtle">Your latest check-in · Goal {Number(p.weightGoal.toFixed(1))} {p.unit}</p><WeightChart large/></section><section className="card"><Heading icon={Flame} title="Daily nourishment"/><div className="bar-chart">{Array.from({length:period},(_,i)=>shiftDay(selected,-period+1+i)).map(d=>{const t=totalsForDay(journalEntries.entriesOn(d));return <div className="bar-column" role="img" aria-label={`${d}: ${t.calories} calories logged`} key={d} title={`${d}: ${t.calories} kcal`}><div className="bar-outer"><div style={{height:Math.min(t.calories/(p.calorieGoal*1.3)*100,100)+'%'}}/></div>{period<=7&&<span>{parseDay(d).toLocaleDateString('en-US',{weekday:'narrow'})}</span>}</div>})}</div><div className="chart-legend"><i className="dot green"/>Calories logged <span>Goal: {fmt(p.calorieGoal)} / day</span></div></section></div><section className="card weight-history"><Heading icon={Scale} title="Your check-ins" right={<span className="subtle">{weights.length} entries</span>}/>{weights.length?weights.slice(-12).reverse().map(e=><div className="history-row" key={e.id}><span>{parseDay(e.date).toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric'})}</span><strong>{e.amount?.toFixed(1)} {p.unit}</strong><button className="icon-button" aria-label={'Delete weight on '+e.date} onClick={()=>removeEntry(e.id)}><Trash2 size={15}/></button></div>):<div className="empty-inline"><p>Your first check-in is the beginning.</p><button className="text-button" onClick={()=>setModal('weight')}>Log your weight <Plus size={15}/></button></div>}</section></>}
  {tab==='Goals'&&<><div className="goals-hero"><div><span className="eyebrow">YOUR NORTH STAR</span><h2>Keep showing up<br/>for yourself.</h2><p>Set goals that fit your life. You can always adjust as you go.</p><button className="button primary" onClick={()=>setModal('settings')}><Settings2 size={16}/>Personalize your goals</button></div><div className="goals-hero-art"><Target size={125} strokeWidth={.8}/><span className="goal-star">✧</span></div></div><div className="goal-cards">{[{title:'Daily energy',v:fmt(p.calorieGoal),unit:'kcal',icon:Flame,desc:'Your personal daily calorie target'},{title:'Daily movement',v:p.activityGoal,unit:'min',icon:Activity,desc:'Make space for a little activity'},{title:'Daily hydration',v:p.waterGoal,unit:'L',icon:Droplet,desc:'A refreshing everyday intention'},{title:'Weight goal',v:Number(p.weightGoal.toFixed(1)),unit:p.unit,icon:Scale,desc:'A direction, never a deadline'}].map(g=><button className="card goal-card" onClick={()=>setModal('settings')} key={g.title}><span className="metric-label"><g.icon size={18}/>{g.title}<ArrowUpRight size={16}/></span><div className="big-stat">{g.v}<span>{g.unit}</span></div><p>{g.desc}</p></button>)}</div><div className="habits-grid"><section className="card"><Heading icon={Target} title="Today’s little wins" right={<span className="card-chip">{achieved} of 3</span>}/><GoalsChecklist/></section><section className="card"><Heading icon={Heart} title="More than the numbers"/>{data.habits.map(h=><button className="habit" aria-pressed={h.dates.includes(selected)} disabled={saving} key={h.id} onClick={()=>save({...data,habits:data.habits.map(x=>x.id===h.id?{...x,dates:x.dates.includes(selected)?x.dates.filter(d=>d!==selected):[...x.dates,selected]}:x)})}><span className={'check-circle '+(h.dates.includes(selected)?'checked':'')}>{h.dates.includes(selected)&&<Check size={13}/>}</span>{h.title}<span>{h.dates.includes(selected)?'Done for today':'A moment for you'}</span></button>)}<p className="quiet-note">Wellbeing is bigger than any number on a screen.</p></section></div></>}
  </div></main>
  <nav className="mobile-nav">{nav.map(n=><button className={tab===n.label?'active':''} aria-current={tab===n.label?'page':undefined} onClick={()=>go(n.label)} key={n.label}><n.icon size={21} strokeWidth={1.7}/><span>{n.label==='Food diary'?'Food':n.label}</span></button>)}</nav>
@@ -83,7 +212,7 @@ function AppContent(){
  {modal==='water'&&<ModalShell title="A little refreshment" subtitle={dateLabel} close={closeModal} feedback={feedback} busy={saving}>
  <div className="water-sheet-total"><Droplet size={26}/><strong>{Number(current.water.toFixed(2))}<span> / {p.waterGoal} L</span></strong><p>Every sip adds up.</p></div>
  <form className="entry-form" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);await addEntry({type:'water',name:'Water',amount:Number(f.get('water'))/1000})}}><label>Water (mL)<input name="water" type="number" inputMode="decimal" min="1" max="20000" step="1" defaultValue="250" required/></label><button className="button primary full" disabled={saving}>Add water<Plus size={17}/></button></form>
- <div className="water-log"><h3>Water on this day</h3>{data.entries.filter(e=>e.date===selected&&e.type==='water').length?data.entries.filter(e=>e.date===selected&&e.type==='water').map(e=><div className="history-row" key={e.id}><span><Droplet size={16}/>Water</span><strong>{Math.round((e.amount||0)*1000).toLocaleString()} mL</strong><button className="icon-button delete-entry" aria-label={'Delete '+Math.round((e.amount||0)*1000)+' mL water'} disabled={saving} onClick={()=>removeEntry(e.id)}><Trash2 size={17}/></button></div>):<p className="quiet-note">Your first sip starts here.</p>}</div></ModalShell>}
+ <div className="water-log"><h3>Water on this day</h3>{waterEntries.length?waterEntries.map(e=><div className="history-row" key={e.id}><span><Droplet size={16}/>Water</span><strong>{Math.round((e.amount||0)*1000).toLocaleString()} mL</strong><button className="icon-button delete-entry" aria-label={'Delete '+Math.round((e.amount||0)*1000)+' mL water'} disabled={saving} onClick={()=>removeEntry(e.id)}><Trash2 size={17}/></button></div>):<p className="quiet-note">Your first sip starts here.</p>}</div></ModalShell>}
  {modal==='weight'&&<ModalShell title="A moment to check in" subtitle="One data point in your bigger picture." close={closeModal} feedback={feedback} busy={saving||privacyWorking}><form className="entry-form" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);await addEntry({type:'weight',name:'Weight check-in',amount:Number(f.get('weight'))})}}><label>Weight ({p.unit})<input className="weight-input" type="number" name="weight" step=".1" min=".1" max={Math.floor(weightLimit(p.unit)*10)/10} required defaultValue={latest?.toFixed(1)} placeholder={p.unit==='lb'?'165.0':'75.0'}/></label><p className="quiet-note">Logging for {dateLabel}. Weight naturally fluctuates from day to day.</p><button className="button primary full" disabled={saving}>{saving?'Saving…':'Save check-in'}<Check size={17}/></button></form></ModalShell>}
  {(modal==='settings'||modal==='start')&&<ProfileModal feedback={feedback} profile={modal==='start'?{...defaults,name:''}:p} start={modal==='start'} demo={demo} saving={saving} close={closeModal} onExport={()=>setModal('privacy')} submit={async profile=>{let next=modal==='start'?emptyState(profile):{...data,profile};if(modal!=='start'&&profile.unit!==p.unit){next={...next,entries:next.entries.map(e=>e.type==='weight'?{...e,amount:convertWeight(e.amount!,p.unit,profile.unit)}:e)}}if(await save(next,modal==='start')){setModal(null);if(modal==='start'){setSelected(dateKey());go('Today');flash('Welcome to Cadence. Your journal stays on this device.')}else if(!demo)flash('Your goals, updated.')}}}/>}
  {modal==='maple'&&<ModalShell title="Your journal. Your choice." subtitle="Choose what to share with Maple, one summary at a time." close={closeModal} feedback={feedback} busy={saving||privacyWorking} wide><MapleSharePanel data={data} personal={!demo} selected={selected} notify={flash}/></ModalShell>}

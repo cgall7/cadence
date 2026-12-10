@@ -316,7 +316,7 @@ body:has(.db-shell) { background: #090d10; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: linear-gradient(90deg, #101518ce, #1015189e 29%, transparent 65%), url("/images/journey-abbey.png");
+  background-image: linear-gradient(90deg, #101518ce, #1015189e 29%, transparent 65%), url("/images/journey-abbey.webp");
   background-size: cover;
   background-position: right top;
   pointer-events: none;

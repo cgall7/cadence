@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const key = 'cadence.seasonal.v1';
 export const seasonalChanged = 'cadence:seasonal-changed';
+export const affectsSeasonalRoutines = (value: string | null) => value === null || value === key;
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const time = Date.parse(value + 'T00:00:00Z');
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;

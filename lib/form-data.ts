@@ -53,7 +53,7 @@ export const foods=[
 {name:'Chicken breast',calories:165,protein:31,carbs:0,fat:4,serving:'100 g cooked',image:''},
 {name:'Whole-wheat bread',calories:80,protein:4,carbs:14,fat:1,serving:'1 slice',image:''}
 ];
-function sum(entries:Entry[],key:'calories'|'protein'|'carbs'|'fat'|'duration'|'amount'):number {
+function sum(entries:readonly Entry[],key:'calories'|'protein'|'carbs'|'fat'|'duration'|'amount'):number {
  // Compensated summation prevents long journals accumulating rounding error.
  // Strip the final binary-decimal noise so 10 × 0.1 g reaches a 1 g goal.
  let total = 0, correction = 0;
@@ -65,4 +65,37 @@ function sum(entries:Entry[],key:'calories'|'protein'|'carbs'|'fat'|'duration'|'
  }
  return Number(total.toPrecision(15));
 }
-export function totals(entries:Entry[],date:string){const day=entries.filter(e=>e.date===date);const f=day.filter(e=>e.type==='food');const x=day.filter(e=>e.type==='exercise');return {food:f,exercise:x,calories:sum(f,'calories'),protein:sum(f,'protein'),carbs:sum(f,'carbs'),fat:sum(f,'fat'),burned:sum(x,'calories'),minutes:sum(x,'duration'),water:sum(day.filter(e=>e.type==='water'),'amount')}}
+
+const noEntries: readonly Entry[] = [];
+
+export function indexJournalEntries(entries: readonly Entry[]) {
+ const byDate = new Map<string, Entry[]>();
+ const weights: Entry[] = [];
+ for (const entry of entries) {
+  const day = byDate.get(entry.date);
+  if (day) day.push(entry);
+  else byDate.set(entry.date, [entry]);
+  if (entry.type === 'weight') weights.push(entry);
+ }
+ weights.sort(compareEntriesChronologically);
+ return { entriesOn: (date: string): readonly Entry[] => byDate.get(date) ?? noEntries, weights };
+}
+
+export function totalsForDay(day: readonly Entry[]) {
+ const food = day.filter(entry => entry.type === 'food');
+ const exercise = day.filter(entry => entry.type === 'exercise');
+ return {
+  food, exercise,
+  calories: sum(food, 'calories'),
+  protein: sum(food, 'protein'),
+  carbs: sum(food, 'carbs'),
+  fat: sum(food, 'fat'),
+  burned: sum(exercise, 'calories'),
+  minutes: sum(exercise, 'duration'),
+  water: sum(day.filter(entry => entry.type === 'water'), 'amount'),
+ };
+}
+
+export function totals(entries: readonly Entry[], date: string) {
+ return totalsForDay(entries.filter(entry => entry.date === date));
+}

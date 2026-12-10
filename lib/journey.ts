@@ -59,7 +59,7 @@ export function journeyChapters(year: number) {
   return chapters;
 }
 
-// Traced on a 768 × 512 view of journey-abbey.png. Each leg ends at a stop.
+// Traced on a 768 × 512 view of the Journey map. Each leg ends at a stop.
 export const trailStart = [53, 69] as const;
 export const trailLegs = [
   [[76, 81], [58, 87], [38, 95], [59, 99], [77, 104], [61, 111], [63, 117],

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -30,7 +30,7 @@ let totalBytes = 0;
 for (const asset of assets) {
   const filename = path.join(client, asset.slice(1));
   const bytes = await readFile(filename);
-  totalBytes += (await stat(filename)).size;
+  totalBytes += bytes.byteLength;
   hash.update(asset).update(bytes);
 }
 const revision = hash.digest('hex').slice(0,20);

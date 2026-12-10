@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { preload } from 'react-dom';
 import { ArrowDown, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, Cross, Dot, Leaf } from 'lucide-react';
-import { dateLabel, dayProgress, type Backup } from '../lib/daybook';
+import { dateLabel, dayProgress, type DaybookRecords } from '../lib/daybook';
 import { adventStart, journeyChapters, journeyYear, trailStops, type Chapter } from '../lib/journey';
 import type { SeasonalData } from '../lib/season-routines';
 import { practiceRelease } from '../lib/season-plan';
@@ -43,8 +43,8 @@ function ChapterArt({ art }: { art: Chapter['art'] }) {
   </div>;
 }
 
-export default function JourneyMap({titleRef, date, today, backup, seasonal, direction, onSelect, onOpen}: {
-  titleRef: RefObject<HTMLHeadingElement | null>; date: string; today: string; backup: Backup; seasonal: SeasonalData;
+export default function JourneyMap({titleRef, date, today, records, seasonal, direction, onSelect, onOpen}: {
+  titleRef: RefObject<HTMLHeadingElement | null>; date: string; today: string; records: DaybookRecords; seasonal: SeasonalData;
   direction?: 'next' | 'previous';
   onSelect: (date: string) => void; onOpen: () => void;
 }) {
@@ -144,7 +144,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
     }
   }, [phase, scene]);
 
-  const tally = dayProgress(backup, seasonal, date);
+  const tally = dayProgress(records, seasonal, date);
   const dayIndex = chapter.days.indexOf(date);
   const startIndex = Math.floor(dayIndex / 7) * 7;
   const week = chapter.days.slice(startIndex,startIndex + 7);
@@ -152,6 +152,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
   const lastDay = chapter.days.at(-1)!;
   const dates = chapterDates(chapter, chapters[index + 1], today);
   const { dateRange, released, releaseLabel, releaseDay } = dates;
+  const hasDayDetails = released && (tally.total > 0 || tally.recorded);
   const sceneDates = scene && scene !== chapter
     ? chapterDates(scene, chapters[chapters.indexOf(scene) + 1], today)
     : dates;
@@ -186,7 +187,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
       <div className="journey-theater">
         <div id="journey-viewport" className="journey-viewport" ref={viewport} inert={phase === 'scene'}>
           <div ref={plane} className="journey-trail" role="group" aria-label="Season stops">
-            <canvas ref={canvas} aria-hidden="true" />
+            <canvas ref={canvas} width={1} height={1} aria-hidden="true" />
             {chapters.map((entry, i) => {
               const current = i === currentIndex;
               const name = entry.part === 'winter' ? 'Ordinary Time after Christmas'
@@ -250,7 +251,7 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
       </div>
       <div className="journey-days" key={`week-${week[0]}`} data-date-direction={direction} aria-label="Days">
         {week.map(value => {
-          const { done, total, recorded } = dayProgress(backup, seasonal, value);
+          const { done, total, recorded } = dayProgress(records, seasonal, value);
           const upcoming = value > today;
           const status = upcoming ? 'upcoming' : total ? `${done} of ${total} complete` : 'no practices scheduled';
           const progress = upcoming ? undefined : total > 0 && done >= total ? 'complete' : done || recorded ? 'recorded' : undefined;
@@ -276,13 +277,13 @@ export default function JourneyMap({titleRef, date, today, backup, seasonal, dir
         {date !== today && <button type="button" onClick={() => onSelect(today)}>Find Today</button>}
       </div>
     </details>
-    {(dayObservance || (released && tally.total > 0)) && <div className="journey-destination">
+    {(dayObservance || hasDayDetails) && <div className="journey-destination">
       <div><strong>{dayName}</strong>
         {dayObservance && <small className="journey-observance">{dayObservance}</small>}
         {released && tally.total > 0 && <small>{date > today ? 'Upcoming' : `${tally.done} of ${tally.total} complete`}</small>}
       </div>
-      {released && tally.total > 0 && <button type="button" aria-controls="journey-day-heading" onClick={onOpen}>
-        View {shortDate.format(new Date(date))} checklist <ArrowDown aria-hidden="true" size={16} />
+      {hasDayDetails && <button type="button" aria-controls="journey-day-heading" onClick={onOpen}>
+        View {shortDate.format(new Date(date))} {tally.total > 0 ? 'checklist' : 'activity'} <ArrowDown aria-hidden="true" size={16} />
       </button>}
     </div>}
   </section>;

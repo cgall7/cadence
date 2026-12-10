@@ -18,10 +18,11 @@ const origin = 'https://form.test';
 const prefix = 'form-local-shell-v2-';
 const assets = ['/_next/static/chunks/app-one.js', '/_next/static/css/app-one.css', '/icon-192.png'];
 const shell = '<!doctype html><meta name="form-app-shell" content="local-v2"><script src="/_next/static/chunks/app-one.js"></script><link href="/_next/static/css/app-one.css" rel="stylesheet">';
+const journalShell = html => html.replace('local-v2', 'local-v2-journal');
 const key = request => typeof request === 'string' ? request : request.url;
 const response = (body, type = 'text/html', options = {}) => new Response(body, { headers: { 'Content-Type': type }, ...options });
 
-function workerFixture({ build = 'one', precache = assets, html = shell, stores = new Map() } = {}) {
+function workerFixture({ build = 'one', precache = assets, html = shell, journal = journalShell(html), stores = new Map(), portable = false } = {}) {
   const handlers = new Map();
   const calls = [];
   let networkAvailable = true;
@@ -34,6 +35,7 @@ function workerFixture({ build = 'one', precache = assets, html = shell, stores 
       if (!stores.has(name)) stores.set(name, new Map());
       const rows = stores.get(name);
       return {
+        async keys() { return [...rows.keys()].map(url => new Request(url)); },
         async match(request) { return rows.get(key(request))?.clone(); },
         async put(request, result) { rows.set(key(request), result.clone()); },
       };
@@ -61,6 +63,8 @@ function workerFixture({ build = 'one', precache = assets, html = shell, stores 
       }
       const pathname = new URL(key(request)).pathname;
       if (pathname === '/') return response(networkHtml);
+      if (pathname === '/journal' && portable) throw new TypeError('Redirect refused');
+      if (pathname === '/journal' || pathname === '/journal/') return response(journal);
       if (pathname.endsWith('.js')) return response('// application code', 'text/javascript');
       if (pathname.endsWith('.css')) return response('body {}', 'text/css');
       if (pathname.endsWith('.png')) return response('icon', 'image/png');
@@ -99,16 +103,32 @@ test('production install prepares a complete offline launch without canonical HT
   const fixture = workerFixture();
   await fixture.event('install');
   assert.equal((await fixture.evaluate('status()')).ready, true);
-  assert.equal(fixture.stores.get(prefix + 'one').size, assets.length + 1);
+  assert.equal(fixture.stores.get(prefix + 'one').size, assets.length + 2);
   assert.equal(fixture.skips, 0, 'installation must wait for user consent before replacing an active worker');
   assert.ok(fixture.calls.every(call => call.options.redirect === 'error'));
   assert.ok(fixture.calls.every(call => !call.url.endsWith('.html')));
   fixture.online = false;
   assert.equal(await (await fixture.navigate()).text(), shell);
+  assert.equal(await (await fixture.navigate('/journal')).text(), journalShell(shell));
+  assert.equal(await (await fixture.navigate('/journal/')).text(), journalShell(shell));
   for (const asset of assets) assert.equal((await fixture.request(new Request(origin + asset))).ok, true);
   const downloads = fixture.calls.length;
   await fixture.evaluate('prepare()');
   assert.equal(fixture.calls.length, downloads, 'an already prepared version works without network');
+});
+
+test('offline preparation shares concurrent downloads and supports portable journal URLs', async () => {
+  const fixture = workerFixture({ portable: true });
+  await Promise.all([fixture.event('install'), fixture.evaluate('prepare()'), fixture.evaluate('prepare()')]);
+  assert.deepEqual(fixture.calls.map(call => new URL(call.url).pathname), [...assets, '/', '/journal', '/journal/']);
+  fixture.online = false;
+  assert.equal(await (await fixture.navigate('/journal')).text(), journalShell(shell));
+});
+
+test('offline preparation refuses to use the Today shell for the journal', async () => {
+  const fixture = workerFixture({ journal: shell });
+  await assert.rejects(fixture.event('install'), /Sign in online/);
+  assert.equal((await fixture.evaluate('status()')).ready, false);
 });
 
 test('development workers never report offline readiness', async () => {
@@ -120,8 +140,9 @@ test('development workers never report offline readiness', async () => {
 
 test('API, MCP, authentication, remote, RSC, and writes never enter the cache handler', () => {
   const fixture = workerFixture();
-  for (const route of ['/api/state', '/api/maple', '/mcp', '/signin-with-chatgpt', '/auth/callback', '/?_rsc=123']) {
+  for (const route of ['/api/state', '/api/maple', '/mcp', '/signin-with-chatgpt', '/auth/callback', '/?_rsc=123', '/journal?tab=1', '/journal/more']) {
     assert.equal(fixture.request(new Request(origin + route)), undefined, route);
+    assert.equal(fixture.navigate(route), undefined, route);
   }
   assert.equal(fixture.request(new Request('https://other.test/_next/static/app-one.js')), undefined);
   assert.equal(fixture.request(new Request(origin + assets[0], { method: 'POST', body: '{}' })), undefined);

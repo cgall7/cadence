@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Entry, HealthState } from "../lib/form-data";
 // @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
-import { compareEntriesChronologically, convertWeight, dateKey, emptyState, isCalendarDate, MAX_CALENDAR_DATE, MIN_CALENDAR_DATE, parseDay, shiftDay, totals, weightLimit } from "../lib/form-data.ts";
+import { compareEntriesChronologically, convertWeight, dateKey, emptyState, indexJournalEntries, isCalendarDate, MAX_CALENDAR_DATE, MIN_CALENDAR_DATE, parseDay, shiftDay, totals, totalsForDay, weightLimit } from "../lib/form-data.ts";
 // @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { parseJournalState } from "../lib/journal-schema.ts";
 
@@ -30,6 +30,24 @@ test("out-of-order same-day check-ins use their actual creation time", () => {
   const backdated = makeEntry("backdated", { date: "2026-10-29", type: "weight", amount: 167, createdAt: day + "T20:00:00Z" });
   const sorted = [latest, earlier, backdated].sort(compareEntriesChronologically);
   assert.deepEqual(sorted.map(entry => entry.id), ["backdated", "earlier", "latest"]);
+});
+
+test("the dated journal index preserves daily totals and the chronological weight history", () => {
+  const previous = shiftDay(day, -1);
+  const entries = [
+    makeEntry("latest-weight", { type: "weight", amount: 165, createdAt: day + "T08:30:00Z" }),
+    makeEntry("today-food"),
+    makeEntry("previous-food", { date: previous, calories: 200 }),
+    makeEntry("water", { type: "water", amount: 0.3 }),
+    makeEntry("earlier-weight", { type: "weight", amount: 167, createdAt: day + "T10:00:00+02:00" }),
+  ];
+  const index = indexJournalEntries(entries);
+  assert.deepEqual(index.entriesOn(day).map(entry => entry.id), ["latest-weight", "today-food", "water", "earlier-weight"]);
+  assert.deepEqual(index.weights.map(entry => entry.id), ["earlier-weight", "latest-weight"]);
+  assert.equal(entries[0].id, "latest-weight");
+  for (const date of [previous, day, shiftDay(day, 1)]) {
+    assert.deepEqual(totalsForDay(index.entriesOn(date)), totals(entries, date));
+  }
 });
 
 test("changing weight units preserves check-in precision through repeated switches", () => {
