@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { dateLabel, dateObject, type Backup } from '../lib/daybook';
+import { dateLabel, dateObject, type DaybookRecords } from '../lib/daybook';
 import { lifetimeJourney } from '../lib/lifetime-journey';
-import { emptySeasonal, readSeasonalRoutines, seasonalChanged } from '../lib/season-routines';
+import type { SeasonalData } from '../lib/season-routines';
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
@@ -12,26 +12,11 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
 const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
 const dayCount = (count: number) => count === 1 ? '1 day' : count + ' days';
 
-export default function LifetimeJourney({ backup, today, onOpenDay, onOpenToday }: {
-  backup: Backup; today: string;
+export default function LifetimeJourney({ records, seasonal, today, onOpenDay, onOpenToday }: {
+  records: DaybookRecords; seasonal: SeasonalData; today: string;
   onOpenDay: (date: string) => void; onOpenToday: () => void;
 }) {
-  const [seasonal, setSeasonal] = useState(emptySeasonal);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    function refresh() {
-      try { setSeasonal(readSeasonalRoutines()); setError(false); }
-      catch { setError(true); }
-    }
-    refresh();
-    window.addEventListener(seasonalChanged, refresh);
-    window.addEventListener('storage', refresh);
-    return () => {
-      window.removeEventListener(seasonalChanged, refresh);
-      window.removeEventListener('storage', refresh);
-    };
-  }, []);
-  const journey = lifetimeJourney(backup, seasonal, today);
+  const journey = useMemo(() => lifetimeJourney(records, seasonal, today), [records, seasonal, today]);
   const [recent] = journey.seasons;
   const week = recent ? Array.from({ length: 7 }, (_, i) => {
     const day = dateObject(recent.latest);
@@ -40,7 +25,6 @@ export default function LifetimeJourney({ backup, today, onOpenDay, onOpenToday 
   }).filter(date => date >= '0001-01-01') : [];
   return <section className="db-card db-recent-journey" aria-labelledby="recent-journey-heading">
     <h2 id="recent-journey-heading">Recent journey</h2>
-    {error && <p role="status">Seasonal routines could not be read on this device.</p>}
     {recent ? <>
       <p className="db-recent-season"><strong>{recent.name}</strong> · {dayCount(recent.days)}<br />
         <small>Last practiced {dateFormat.format(new Date(recent.latest + 'T00:00:00Z'))}</small>

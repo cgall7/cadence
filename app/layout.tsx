@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import './refinement.css';
 export const metadata: Metadata = {
   title: 'Cadence — Live the Catholic year',
   description: 'Live the fasts and feasts of the Catholic year. Cadence gives you a prayer practice and a movement commitment each season to help you grow closer to Christ.',

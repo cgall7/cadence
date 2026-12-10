@@ -1,20 +1,30 @@
 import { z } from 'zod';
 import { routinesOn, seasonalSchema, type SeasonalData } from './season-routines.ts';
 import { actions, commitments, training } from './advent-content.ts';
+import { dateObject } from './civil-date.ts';
+
+export { dateLabel, dateObject, easternDate } from './civil-date.ts';
 
 export const categories = ['Spiritual', 'Physical', 'Mental', 'Family'];
 export const dates = Object.keys(actions).sort();
 export const first = dates[0];
 export const last = dates.at(-1)!;
-export const dateObject = (date: string) => new Date(date + 'T00:00:00Z');
-export const dateLabel = (date: string) => dateObject(date).toLocaleDateString('en-US', {
-  timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric',
-});
-export const easternDate = (now = new Date()) => new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
-}).format(now);
 export const plan = (date: string) => training[dateObject(date).getUTCDay()];
 export const items = (date: string) => commitments.filter(item => item.id !== 'hallow' || date !== first);
+
+export function shiftTrainingDate(date: string, days: number) {
+  const value = dateObject(date);
+  value.setUTCDate(value.getUTCDate() + days);
+  const year = value.getUTCFullYear();
+  if (year < 1 || year > 9999) return null;
+  return value.toISOString().slice(0, 10);
+}
+
+export function trainingWeek(date: string) {
+  const offset = dateObject(date).getUTCDay();
+  return Array.from({ length: 7 }, (_, i) => shiftTrainingDate(date, i - offset))
+    .filter((day): day is string => day !== null);
+}
 
 const setSchema = z.object({
   weight: z.string().regex(/^(?:\d{1,5}(?:\.\d{0,3})?)?$/),
@@ -36,6 +46,7 @@ export const backupSchema = z.object({
 ), 'Invalid date, commitment, or exercise');
 
 export type Backup = z.infer<typeof backupSchema>;
+export type DaybookRecords = Pick<Backup, 'days'>;
 export type Day = z.infer<typeof daySchema>;
 export type LiftSet = z.infer<typeof setSchema>;
 export const emptyDay: Day = { checks: {}, note: '', lifts: {} };
@@ -44,18 +55,19 @@ export const emptySets: LiftSet[] = Array.from({ length: 3 }, () => ({ weight: '
 export const filledSets = (sets: LiftSet[]) => sets.filter(set => set.weight !== '' && Number(set.reps) > 0);
 export const storageKey = 'cadence.daybook.v1';
 
-export function dayProgress(backup: Backup, seasonal: SeasonalData, date: string) {
+export function dayProgress(records: DaybookRecords, seasonal: SeasonalData, date: string) {
   const base = dates.includes(date) ? items(date) : [];
   const routines = routinesOn(seasonal, date);
-  const entry = backup.days[date];
+  const entry = records.days[date];
   return {
     done: base.filter(item => entry?.checks[item.id]).length + routines.filter(r => r.checked.includes(date)).length,
     total: base.length + routines.length,
-    recorded: Boolean(entry?.note.trim() || Object.values(entry?.lifts ?? {}).some(sets => filledSets(sets).length)),
+    recorded: Boolean((base.length === 0 && entry?.checks.movement) || entry?.note.trim() ||
+      Object.values(entry?.lifts ?? {}).some(sets => filledSets(sets).length)),
   };
 }
 
-export function totals(backup: Backup, today: string, category?: string) {
+export function totals(backup: DaybookRecords, today: string, category?: string) {
   let planned = 0;
   let done = 0;
   for (const date of dates.filter(date => date <= today)) {

@@ -68,9 +68,20 @@ final class BundledSite {
     }
 
     private func reply(_ connection: NWConnection, code: String, type: String = "text/plain", bytes: Data = Data(), head: Bool = false) {
-        var response = Data("HTTP/1.1 \(code)\r\nContent-Type: \(type)\r\nContent-Length: \(bytes.count)\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n".utf8)
-        if !head { response.append(bytes) }
-        connection.send(content: response, completion: .contentProcessed { _ in connection.cancel() })
+        let headers = Data("HTTP/1.1 \(code)\r\nContent-Type: \(type)\r\nContent-Length: \(bytes.count)\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n".utf8)
+        let close: NWConnection.SendCompletion = .contentProcessed { _ in connection.cancel() }
+        if head || bytes.isEmpty {
+            connection.send(content: headers, completion: close)
+            return
+        }
+        // Keep the mapped asset separate from the header buffer to avoid a
+        // second allocation and copy of the entire image or script.
+        connection.batch {
+            connection.send(content: headers, isComplete: false, completion: .contentProcessed { error in
+                if error != nil { connection.cancel() }
+            })
+            connection.send(content: bytes, completion: close)
+        }
     }
 }
 
@@ -143,6 +154,10 @@ final class Reader: UIViewController, WKNavigationDelegate, WKUIDelegate, WKDown
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
         download.delegate = self
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
     }
 
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {

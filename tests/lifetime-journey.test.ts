@@ -26,6 +26,6 @@ test('lifetime history deduplicates actual practice days and orders seasons by l
 });
 
 test('empty days and undone check-ins leave no journey activity', () => {
-  assert.deepEqual(lifetimeJourney({version:1,days:{'2026-11-29':emptyDay}}, emptySeasonal, '2026-12-25'),
+  assert.deepEqual(lifetimeJourney({days:{'2026-11-29':emptyDay}}, emptySeasonal, '2026-12-25'),
     {days:0,activityDates:[],checkIns:0,seasons:[]});
 });

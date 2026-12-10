@@ -22,10 +22,15 @@ function ease(value: number) {
 
 // Interpolate by the distance walked, including through the switchbacks.
 function pointAt(distance: number): Point {
-  const index = route.findIndex(p => p.distance >= distance);
-  if (index < 0) return route[route.length - 1];
-  if (index === 0) return route[0];
-  const a = route[index - 1], b = route[index];
+  if (distance <= 0) return route[0];
+  if (distance >= routeLength) return route[route.length - 1];
+  let first = 1, last = route.length - 1;
+  while (first < last) {
+    const middle = Math.floor((first + last) / 2);
+    if (route[middle].distance < distance) first = middle + 1;
+    else last = middle;
+  }
+  const a = route[first - 1], b = route[first];
   const t = (distance - a.distance) / (b.distance - a.distance);
   return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) };
 }
@@ -37,24 +42,26 @@ export function createJourneyCamera(plane: HTMLElement, canvas: HTMLCanvasElemen
   let destination = distance;
   let frame = 0;
   let arrived: (() => void) | undefined;
+  let pixelsToMap = 1;
 
   function sizes() {
+    if (!arrived) return;
     const w = plane.clientWidth, h = plane.clientHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.max(1, Math.round(w * dpr)), height = Math.max(1, Math.round(h * dpr));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
+    pixelsToMap = 768 / Math.max(1, w);
   }
   const resize = new ResizeObserver(sizes);
   resize.observe(plane);
-  sizes();
 
   function comet(point: Point, start: number, direction: number, arrival: number) {
     if (!context) return;
     // The drawing and the artwork share the 768 × 512 traced coordinate system.
     context.setTransform(canvas.width / 768, 0, 0, canvas.height / 512, 0, 0);
     context.clearRect(0, 0, 768, 512);
-    const pixel = 768 / Math.max(1, plane.clientWidth);
+    const pixel = pixelsToMap;
     const length = Math.min(Math.abs(distance - start), 54 * pixel) * (1 - arrival);
     let previous = pointAt(distance - direction * length);
     context.lineCap = 'round';
@@ -102,8 +109,11 @@ export function createJourneyCamera(plane: HTMLElement, canvas: HTMLCanvasElemen
   function clear() {
     cancelAnimationFrame(frame);
     arrived = undefined;
-    delete canvas.dataset.traveling;
-
+    if (canvas.dataset.traveling) {
+      delete canvas.dataset.traveling;
+      canvas.width = 1;
+      canvas.height = 1;
+    }
   }
   function finishImmediately() {
     const callback = arrived;
@@ -121,7 +131,7 @@ export function createJourneyCamera(plane: HTMLElement, canvas: HTMLCanvasElemen
       const wasTraveling = arrived !== undefined;
       destination = stops[to];
       arrived = onArrival;
-      if (reduce.matches || document.hidden || !plane.clientWidth || !plane.clientHeight) {
+      if (!context || reduce.matches || document.hidden || !plane.clientWidth || !plane.clientHeight) {
         finishImmediately();
         return;
       }
@@ -136,6 +146,7 @@ export function createJourneyCamera(plane: HTMLElement, canvas: HTMLCanvasElemen
       const direction = Math.sign(end - start);
       const duration = direction ? 970 + 680 * Math.sqrt(Math.abs(end - start) / routeLength) : 710;
       canvas.dataset.traveling = 'true';
+      sizes();
       const began = performance.now();
       function draw(now: number) {
         const t = clamp((now - began) / duration, 0, 1);

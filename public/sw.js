@@ -6,9 +6,14 @@ const BUILD = '__FORM_BUILD__';
 const PRECACHE = /*__FORM_PRECACHE__*/ [];
 const CACHE_PREFIX = 'form-local-shell-v2-';
 const CACHE_NAME = CACHE_PREFIX + BUILD;
-const SHELL = new URL('/', self.location.origin).href;
+const SHELLS = [
+  { path: '/', marker: 'local-v2', aliases: ['/'] },
+  { path: '/journal', marker: 'local-v2-journal', aliases: ['/journal', '/journal/'] },
+];
+const SHELL_BY_PATH = new Map(SHELLS.flatMap(shell => shell.aliases.map(path => [path, shell])));
 const ASSETS = new Set(PRECACHE.map(path => new URL(path, self.location.origin).href));
 const built = BUILD !== '__FORM_BUILD__' && PRECACHE.length > 0;
+let preparation;
 // Inline fallback avoids framework canonical redirects for .html asset URLs.
 const OFFLINE_FALLBACK_HTML = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"theme-color\" content=\"#f7f9f7\"><title>Cadence \u2014 Finish offline setup</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f9f7;color:#3d6044;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}main{padding:32px;max-width:360px}h1{font-size:40px;letter-spacing:-2px;font-weight:550}h2{font-size:22px;font-weight:500}p{font-size:14px;line-height:1.7;color:#77866f}a{display:inline-block;margin-top:15px;padding:12px 18px;background:#456b4d;color:white;text-decoration:none;border-radius:10px}</style></head><body><main><h1>cadence</h1><h2>A moment to reconnect.</h2><p>Your local journal stays on this device. Open Cadence online once to finish downloading the app for offline use.</p><a href=\"/\">Try again</a></main></body></html>\n";
 
@@ -38,7 +43,7 @@ async function validAsset(response, url) {
   if (path.endsWith('.webmanifest')) {
     if (/(?:json|manifest)/.test(type)) return true;
     // Basic static servers sometimes omit the web manifest MIME mapping.
-    if (url !== new URL('/manifest.webmanifest', SHELL).href || !ASSETS.has(url) ||
+    if (url !== new URL('/manifest.webmanifest', self.location.origin).href || !ASSETS.has(url) ||
         type.split(';')[0].trim() !== 'application/octet-stream') return false;
     try {
       const manifest = await response.clone().json();
@@ -49,18 +54,23 @@ async function validAsset(response, url) {
   return false;
 }
 
-async function validShell(response) {
+function shellUrl(path) {
+  return new URL(path, self.location.origin).href;
+}
+
+async function validShell(response, shell = SHELLS[0]) {
   if (!response.ok || response.redirected || response.type === 'opaque' ||
       !(response.headers.get('Content-Type') || '').includes('text/html')) return false;
-  const actual = new URL(response.url || SHELL);
-  if (actual.href !== SHELL) return false;
+  const url = response.url || shellUrl(shell.path);
+  if (!shell.aliases.some(path => shellUrl(path) === url)) return false;
   const html = await response.clone().text();
   const meta = html.match(/<meta\b[^>]*>/gi) || [];
-  if (!meta.some(tag => /\bname=["']form-app-shell["']/i.test(tag) && /\bcontent=["']local-v2["']/i.test(tag))) return false;
+  if (!meta.some(tag => /\bname=["']form-app-shell["']/i.test(tag) &&
+      /\bcontent=["']([^"']+)["']/i.exec(tag)?.[1] === shell.marker)) return false;
   // Never overwrite an old version's offline shell with a new release's HTML.
   // The new release is prepared independently by its waiting service worker.
   const references = [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)]
-    .map(match => { try { return new URL(match[1], SHELL); } catch { return null; } })
+    .map(match => { try { return new URL(match[1], url); } catch { return null; } })
     .filter(url => url && immutableAsset(url));
   return references.some(url => url.pathname.endsWith('.js')) &&
     references.every(url => ASSETS.has(url.href));
@@ -75,7 +85,24 @@ async function network(request, timeout = 15000) {
   } finally { clearTimeout(timer); }
 }
 
-async function prepare() {
+async function downloadShell(cache, shell) {
+  const key = shellUrl(shell.path);
+  const saved = await cache.match(key);
+  if (saved && await validShell(saved, shell)) return;
+  for (const path of shell.aliases) {
+    // Portable file servers can require a trailing slash for a directory.
+    // Try the allowlisted URL directly without following any redirects.
+    const request = new Request(shellUrl(path), { headers: { Accept: 'text/html' } });
+    const response = await network(request).catch(() => null);
+    if (response && await validShell(response, shell)) {
+      await cache.put(key, response);
+      return;
+    }
+  }
+  throw new Error('Sign in online to prepare this version for offline use.');
+}
+
+async function download() {
   if (!built) throw new Error('Offline support is prepared in a production build.');
   // An already complete version needs no network, including when its server
   // has advanced to a newer release or the phone has lost its connection.
@@ -83,29 +110,37 @@ async function prepare() {
   const cache = await caches.open(CACHE_NAME);
   // Small batches avoid excessive parallel downloads on mobile connections.
   for (let i = 0; i < PRECACHE.length; i += 5) {
-    await Promise.all(PRECACHE.slice(i, i + 5).map(async path => {
+    const results = await Promise.allSettled(PRECACHE.slice(i, i + 5).map(async path => {
       const url = new URL(path, self.location.origin).href;
       if (await cache.match(url)) return;
       const response = await network(new Request(url));
       if (!await validAsset(response, url)) throw new Error('An offline asset was unavailable.');
       await cache.put(url, response);
     }));
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure) throw failure.reason;
   }
-  const response = await network(new Request(SHELL, { headers: { Accept: 'text/html' } }));
-  if (!await validShell(response)) throw new Error('Sign in online to prepare this version for offline use.');
-  await cache.put(SHELL, response);
+  for (const shell of SHELLS) await downloadShell(cache, shell);
   if (!(await status()).ready) throw new Error('The offline download is incomplete.');
+}
+
+function prepare() {
+  preparation ??= download().finally(() => { preparation = undefined; });
+  return preparation;
 }
 
 async function status() {
   if (!built) return { ready: false, version: null, error: 'Offline support requires a production build.' };
   const cache = await caches.open(CACHE_NAME);
-  const shell = await cache.match(SHELL);
-  if (!shell || !await validShell(shell)) return { ready: false, version: BUILD, error: null };
-  for (const url of ASSETS) {
-    if (!await cache.match(url)) return { ready: false, version: BUILD, error: null };
+  const keys = new Set((await cache.keys()).map(request => request.url));
+  if (!SHELLS.every(shell => keys.has(shellUrl(shell.path))) || PRECACHE.some(path => !keys.has(shellUrl(path)))) {
+    return { ready: false, version: BUILD, error: null };
   }
-  return { ready: true, version: BUILD, error: null };
+  const valid = await Promise.all(SHELLS.map(async shell => {
+    const response = await cache.match(shellUrl(shell.path));
+    return response && await validShell(response, shell);
+  }));
+  return { ready: valid.every(Boolean), version: BUILD, error: null };
 }
 
 async function broadcastStatus() {
@@ -157,24 +192,26 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (!built || !cacheableRequest(request)) return;
   const url = new URL(request.url);
-  if (request.mode === 'navigate' && url.href === SHELL) {
+  const shell = SHELL_BY_PATH.get(url.pathname);
+  if (request.mode === 'navigate' && shell) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      const key = shellUrl(shell.path);
       try {
         const response = await network(request, 5000);
-        if (await validShell(response)) await cache.put(SHELL, response.clone());
+        if (await validShell(response, shell)) await cache.put(key, response.clone());
         // A valid online new release may be shown immediately. Only a matching
         // build's validated HTML is stored as this version's offline shell.
         if (response.ok && (response.headers.get('Content-Type') || '').includes('text/html')) return response;
       } catch { /* The saved local app remains usable offline or after sign-in expires. */ }
-      return await cache.match(SHELL) || new Response(OFFLINE_FALLBACK_HTML, {
+      return await cache.match(key) || new Response(OFFLINE_FALLBACK_HTML, {
         status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' },
       });
     })());
   } else if (ASSETS.has(url.href) || immutableAsset(url)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const current = await cache.match(request);
+      const current = await cache.match(url.href);
       if (current) return current;
       // Old tabs can finish loading their own immutable chunks after an update.
       if (immutableAsset(url)) {
@@ -186,7 +223,7 @@ self.addEventListener('fetch', event => {
         }
       }
       const response = await network(request);
-      if (ASSETS.has(url.href) && await validAsset(response, url.href)) await cache.put(request, response.clone());
+      if (ASSETS.has(url.href) && await validAsset(response, url.href)) await cache.put(url.href, response.clone());
       return response;
     })());
   }
