@@ -14,10 +14,20 @@ Every season offers another chance to grow closer to Christ. My hope is that you
 
 ## Inside the daybook
 
-- **Today** shows the dated practices and lets you check them off.
+- **Today** gives you a place to start, a way to check off each practice and an optional private reflection. During Advent 2026, begin with one daily action or turn on the original family routine. Earlier installations with Advent entries keep their routine.
 - **Journey** follows the U.S. Roman Catholic liturgical year from Advent. Explore Christmas, Lent, Easter and Ordinary Time, including the Triduum landmark and St. Michael’s Lent, a Franciscan devotion within Ordinary Time. Begin a season with its suggested commitments or edit one for the rest of that season. Earlier check-ins keep their wording.
 - **Training** offers a movement challenge for the day, with a weekly view and one check to record completion.
-- **Progress** lets you revisit a recorded day and see your practices over time.
+- **Progress** lets you revisit recorded days, review season history, create personal practices and check offline readiness under **This device**.
+
+## Visit the celebrations
+
+Open **Today → Demos** at any time. Follow the Magi to Bethlehem or step into the Easter garden and walk to Emmaus. Tap the artwork for stars or petals. The bell button turns on musical chimes just for that visit. Each story ends with a choice and a prayer. Finishing a demo leaves the date, practices and check-ins unchanged.
+
+For direct links to Christmas, Easter or Journey in the web edition, append `#demo/christmas`, `#demo/easter` or `#journey` to the app’s root address.
+
+During the actual season, enter the story from the large card in Today. Choose **Add to Today** to keep one practice for that day. A different invitation appears daily through the Baptism of the Lord at Christmas and Pentecost at Easter. Plans open seven days before each stop. Check-ins open on the day itself, at midnight Eastern.
+
+Cadence keeps this information in the current app or browser on this device. Clearing website data or deleting the app can erase it. Using a different address or browser opens a separate copy. The health journal’s backup only covers that journal.
 
 ## Run Cadence
 
@@ -28,6 +38,6 @@ npm run install:ci
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Run `npm test` for the automated suite. For offline testing, run `npm run build` followed by `npm start`. The iPhone project bundles the daybook for offline use. Check-ins and personal commitments are stored on the device. [iPhone setup and packaging](docs/IPHONE.md)
+Run `npm test` for the automated suite. See [verification steps](docs/QA.md) for the optional browser walkthrough. For offline testing, run `npm run build` followed by `npm start`. The iPhone project bundles the daybook for offline use. Check-ins and personal commitments are stored on the device. [iPhone setup and packaging](docs/IPHONE.md)
 
 The earlier food and movement journal is available at `/journal` with its own storage and backup format. [Legacy journal and migration guide](docs/LEGACY_JOURNAL.md)
