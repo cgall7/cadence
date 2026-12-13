@@ -1,7 +1,8 @@
 'use client';
 
-import { BookOpen, CalendarDays, ChevronDown, ChevronLeft } from 'lucide-react';
+import { CalendarDays, ChevronLeft, Sparkles, ArrowRight } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { feastFor, type Story } from '../lib/celebrations';
 import type { Chapter } from '../lib/journey';
 import { practiceRelease } from '../lib/season-plan';
 import type { SeasonalData } from '../lib/season-routines';
@@ -22,7 +23,9 @@ const scenes = {
 
 type ArrivalProps = {
   chapter: Chapter;
+  fromList: boolean;
   onBack: () => void;
+  onStory: (story: Story) => void;
   dateRange: string;
   today: string;
   date: string;
@@ -31,8 +34,10 @@ type ArrivalProps = {
   released: boolean;
 };
 
-export default function JourneyArrival({ chapter, onBack, dateRange, today, date, seasonal, releaseLabel, released }: ArrivalProps) {
+export default function JourneyArrival({ fromList, chapter, onBack, onStory, dateRange, today, date, seasonal, releaseLabel, released }: ArrivalProps) {
   const { place, description, focus } = scenes[chapter.part];
+  const feast = feastFor(chapter);
+  const live = chapter.days.includes(today);
   const isNativity = chapter.part === 'christmas';
   const card = isNativity ? 'arrival-christmas' : 'journey-' + chapter.art;
   const viewport = useRef<HTMLDivElement>(null);
@@ -56,8 +61,8 @@ export default function JourneyArrival({ chapter, onBack, dateRange, today, date
 
   return <section className="journey-arrival" data-part={chapter.part} aria-labelledby="journey-arrival-title"
     style={{ '--arrival-ratio': ratio ?? (isNativity ? .8 : 9 / 4), '--arrival-card-width': cardWidth + 'px' } as CSSProperties}>
-    <button type="button" className="journey-glass-back" data-journey-back aria-label="Back to map" onClick={onBack}>
-      <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" /> Map
+    <button type="button" className="journey-glass-back" data-journey-back aria-label={fromList ? 'Back to season list' : 'Back to map'} onClick={onBack}>
+      <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" /> {fromList ? 'List' : 'Map'}
     </button>
     <div className="journey-arrival-picture" data-preview={ratio === null || undefined} ref={viewport} role="region" aria-label={place + ' landscape'}
       tabIndex={canPan ? 0 : undefined}>
@@ -78,12 +83,13 @@ export default function JourneyArrival({ chapter, onBack, dateRange, today, date
         <h2 id="journey-arrival-title">{chapter.title}</h2>
         <p className="journey-arrival-dates">{dateRange}</p>
         <p className="journey-arrival-note">{chapter.note}</p>
-        {released ? <details className="journey-arrival-practices">
-          <summary><BookOpen size={17} strokeWidth={1.5} aria-hidden="true" /> Season practices
-            <ChevronDown className="journey-practices-chevron" size={17} aria-hidden="true" />
-          </summary>
-          <SeasonPlan chapter={chapter} today={today} date={date} data={seasonal} />
-        </details> : <p className="journey-arrival-release"><CalendarDays size={17} strokeWidth={1.5} aria-hidden="true" />
+        {feast && <button type="button" className="journey-celebrate"
+          onClick={() => onStory({ feast, mode: live ? 'live' : 'demo' })}>
+          <Sparkles size={18} aria-hidden="true" />
+          {live ? 'Celebrate ' : 'Preview '}{chapter.title} <ArrowRight size={17} aria-hidden="true" />
+        </button>}
+        {released ? <SeasonPlan chapter={chapter} today={today} date={date} data={seasonal} />
+        : <p className="journey-arrival-release"><CalendarDays size={17} strokeWidth={1.5} aria-hidden="true" />
           <span>Practices open <time dateTime={practiceRelease(chapter.days[0])}>{releaseLabel}</time></span>
         </p>}
       </div>

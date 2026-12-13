@@ -1,4 +1,4 @@
-import { trailLegs, trailStart } from '../lib/journey.ts';
+import { trailLegs, trailSize, trailStart } from '../lib/journey.ts';
 
 type Point = { x: number; y: number };
 
@@ -51,16 +51,16 @@ export function createJourneyCamera(plane: HTMLElement, canvas: HTMLCanvasElemen
     const width = Math.max(1, Math.round(w * dpr)), height = Math.max(1, Math.round(h * dpr));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
-    pixelsToMap = 768 / Math.max(1, w);
+    pixelsToMap = trailSize.width / Math.max(1, w);
   }
   const resize = new ResizeObserver(sizes);
   resize.observe(plane);
 
   function comet(point: Point, start: number, direction: number, arrival: number) {
     if (!context) return;
-    // The drawing and the artwork share the 768 × 512 traced coordinate system.
-    context.setTransform(canvas.width / 768, 0, 0, canvas.height / 512, 0, 0);
-    context.clearRect(0, 0, 768, 512);
+    // The drawing and the artwork share the 600 × 900 traced coordinate system.
+    context.setTransform(canvas.width / trailSize.width, 0, 0, canvas.height / trailSize.height, 0, 0);
+    context.clearRect(0, 0, trailSize.width, trailSize.height);
     const pixel = pixelsToMap;
     const length = Math.min(Math.abs(distance - start), 54 * pixel) * (1 - arrival);
     let previous = pointAt(distance - direction * length);
@@ -144,7 +144,7 @@ export function createJourneyCamera(plane: HTMLElement, canvas: HTMLCanvasElemen
         start += Math.sign(adjacent - end) * Math.min(112, Math.abs(adjacent - end) * .7);
       }
       const direction = Math.sign(end - start);
-      const duration = direction ? 970 + 680 * Math.sqrt(Math.abs(end - start) / routeLength) : 710;
+      const duration = direction ? 440 + 710 * Math.sqrt(Math.abs(end - start) / routeLength) : 340;
       canvas.dataset.traveling = 'true';
       sizes();
       const began = performance.now();

@@ -34,7 +34,7 @@ export default function SeasonalRoutines({ data, date, today, manage = false }: 
   }
   if (!manage && !visible.length && !error) return null;
   return <section className={manage ? 'db-card' : 'db-card db-season-checks'}>
-    <h2>{manage ? 'Seasonal practices' : 'My seasonal practices'}</h2>
+    {manage && <p>Create a practice for your own dates. Edit a season’s plan in Today or Journey.</p>}
     {error && <p role="alert">{error}</p>}
     {manage ? <>
       {data.routines.filter(r => !r.plan).map(r => <div className="db-row" key={r.id}><div><strong>{r.title}</strong><br/><small>{r.season} · {r.start} to {r.end} · {r.checked.length} check-ins</small></div>

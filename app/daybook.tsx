@@ -3,26 +3,33 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cadenceHaptic } from '@/lib/cadence-haptics';
 import { savedCheckFeedback } from './check-feedback';
-import { ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleDot, Dumbbell, Footprints, Leaf, Mountain, Route, Sunrise, Trees } from 'lucide-react';
-import { actions, foodReminder } from '../lib/advent-content';
+import { ArrowRight, Sparkles, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleDot, Dumbbell, Footprints, Leaf, Mountain, Route, Sunrise, Trees } from 'lucide-react';
+import { foodReminder } from '../lib/advent-content';
 import { registerPwa } from '../lib/pwa';
 import { journeyChapters, journeyYear } from '../lib/journey';
 import { followingPlan, practiceRelease } from '../lib/season-plan';
-import { affectsSeasonalRoutines, emptySeasonal, readSeasonalRoutines, seasonalChanged } from '../lib/season-routines';
+import { feastAction } from '../lib/feast-actions';
+import { addGift, celebrations, feastDay, feastFor, type Story } from '../lib/celebrations';
+import Celebration, { FeastDemos } from './celebration';
+import SeasonPlan from './season-plan';
+import AdventRoutine from './advent-routine';
+import { changeRoutines, affectsSeasonalRoutines, emptySeasonal, readSeasonalRoutines, seasonalChanged } from '../lib/season-routines';
 import { nextEasternMidnight } from '../lib/civil-date';
 import SeasonalRoutines from './season-routines';
 import { liturgicalSeasonForDate, michaelDay, seasonNames } from '../lib/liturgical-season';
 import {
-  categories, dayProgress, dateLabel, dateObject, dates, easternDate, emptyDay,
-  first, items, last, plan, shiftTrainingDate, totals, trainingWeek,
+  adventAction, adventItems, categories, familyRoutine, dayProgress, dateLabel, dateObject, dates, easternDate, emptyDay,
+  first, last, plan, shiftTrainingDate, totals, trainingWeek,
   type Day, type DaybookRecords,
 } from '../lib/daybook';
 import { affectsDaybook, changeDay, readDaybook } from '../lib/daybook-storage';
-import { DevotionRibbon, SeasonArt } from './season-art';
+import { DevotionRibbon } from './season-art';
 import JourneyMap from './journey-map';
+import DeviceStatus from './device-status';
 import LifetimeJourney from './lifetime-journey';
 import './daybook.css';
 import './daybook-motion.css';
+import './daybook-season.css';
 
 const views = ['Today', 'Calendar', 'Training', 'Progress'] as const;
 const viewIcons = { Today: Sunrise, Calendar: Route, Training: Footprints, Progress: ChartNoAxesColumn };
@@ -33,15 +40,18 @@ const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export default function Daybook() {
+  const [demos, setDemos] = useState(false);
+  const [story, setStory] = useState<Story | null>(null);
   const [view, setView] = useState<View>('Today');
-  const [today, setToday] = useState(first);
+  const [localDate, setToday] = useState<string>();
+  const today = localDate ?? first;
   const [selected, setSelected] = useState<string | null>(null);
-  const [records, setRecords] = useState<DaybookRecords>({ days: {} });
+  const [records, setRecords] = useState<DaybookRecords>({ days: {}, familyDays: [] });
   const [seasonal, setSeasonal] = useState(emptySeasonal);
   const [seasonalError, setSeasonalError] = useState(false);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState('');
-  const [noteDraft, setNoteDraft] = useState<{ date: string; value: string }>();
+  const [drafts, setDrafts] = useState<Record<string, { value: string; failed: boolean }>>({});
   const [michael, setMichael] = useState(false);
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -81,6 +91,20 @@ export default function Daybook() {
       setToday(easternDate(now));
       timer = window.setTimeout(syncDate, nextEasternMidnight(now) - now.getTime());
     }
+    function openPreview() {
+      const hash = window.location.hash;
+      if (hash === '#demo/christmas' || hash === '#demo/easter') {
+        setDemos(false);
+        setStory({ mode: 'demo', feast: hash === '#demo/christmas' ? 'christmas' : 'easter' });
+      } else if (hash === '#journey') {
+        setDemos(false);
+        setStory(null);
+        setView('Calendar');
+      } else return;
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+    openPreview();
+    window.addEventListener('hashchange', openPreview);
     function syncSeasonal() {
       try {
         setSeasonal(readSeasonalRoutines());
@@ -91,6 +115,7 @@ export default function Daybook() {
       try {
         setRecords(readDaybook(localStorage));
         setReady(true);
+        setStatus(current => current === 'Saved entries could not be opened.' ? '' : current);
       } catch {
         setReady(false);
         setStatus('Saved entries could not be opened.');
@@ -117,6 +142,7 @@ export default function Daybook() {
     window.addEventListener(seasonalChanged, syncSeasonal);
     return () => {
       window.clearTimeout(timer);
+      window.removeEventListener('hashchange', openPreview);
       window.removeEventListener('focus', syncDate);
       document.removeEventListener('visibilitychange', syncDate);
       window.removeEventListener('storage', syncStorage);
@@ -129,31 +155,57 @@ export default function Daybook() {
   const chapters = useMemo(() => journeyChapters(year), [year]);
   const chapter = chapters.find(entry => entry.days.includes(date))!;
   const tally = dayProgress(records, seasonal, date);
-  const hasChecklist = today >= practiceRelease(chapter.days[0]) && (tally.total > 0 || tally.recorded);
+  const hasChecklist = date <= today || (today >= practiceRelease(chapter.days[0]) && tally.total > 0);
   const index = dates.indexOf(date);
   const withinAdvent = index >= 0;
+  const family = familyRoutine(records, date);
+  const adventPrompt = adventAction(records, date);
+  const draft = drafts[date];
   const summary = view === 'Today' && !withinAdvent;
   const themeDate = summary || view === 'Progress' ? today : date;
   const liturgy = liturgicalSeasonForDate(themeDate);
   const season = liturgy === 'triduum' ? 'lent' : liturgy;
   const devotion = michaelDay(themeDate);
-  const heading = view === 'Calendar' ? 'Journey' : summary ? seasonNames[liturgy] : view !== 'Today' ? view :
-    date === first ? 'First Sunday of Advent' : date === '2026-12-13' ? 'Gaudete Sunday' : 'Advent';
+  const heading = view !== 'Today' ? view : liturgy === 'advent' && chapter.days.indexOf(date) === 0 ?
+    'First Sunday of Advent' : liturgy === 'advent' && chapter.days.indexOf(date) === 14 ? 'Gaudete Sunday' :
+    seasonNames[liturgy];
   const day = records.days[date] ?? emptyDay;
   const schedule = plan(date);
   const editable = ready && date <= today;
-  const showAdventProgress = view === 'Progress' || (summary && today > last);
+  const showAdventProgress = view === 'Progress' && today >= first && dates.some(value => {
+    const entry = records.days[value];
+    return entry && (Object.keys(entry.checks).length || entry.note.trim() || Object.keys(entry.lifts).length);
+  });
+  const feast = feastFor(chapter);
+  const invitation = feastAction(date);
+  const active = followingPlan(seasonal, chapter);
+  const seasonPlan = <SeasonPlan key={chapter.days[0]} chapter={chapter} today={today} date={date} data={seasonal} />;
+  const next = useMemo(() => chapters[chapters.indexOf(chapter) + 1] ??
+    (year < 10000 ? journeyChapters(year + 1)[0] : undefined), [chapter, chapters, year]);
+
+  async function addToToday(index: number) {
+    if (story?.mode !== 'live' || story.feast !== feast) throw new Error('Choose the current feast.');
+    await changeRoutines(data => {
+      if (today !== easternDate()) throw new Error('The day changed.');
+      return addGift(data, chapter, today, index);
+    });
+    setStory(null);
+    if (view !== 'Today') navigate('Today');
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('.db-season-checks')?.scrollIntoView({ block: 'nearest' });
+    });
+    setStatus('Added to today’s practices.');
+  }
 
   function navigate(next: View, day?: string) {
+    if (ready) setStatus('');
     if (next !== view) {
       pendingNavigation.current = { top: 0 };
       setTabDirection(views.indexOf(next) > views.indexOf(view) ? 'forward' : 'back');
     }
     setOrigin(null);
     setDirection(undefined);
-    if (next === 'Today') setSelected(null);
-    else if (next === 'Training') setSelected(day ?? null);
-    else if (day) setSelected(day);
+    setSelected(day ?? null);
     setView(next);
   }
 
@@ -192,7 +244,7 @@ export default function Daybook() {
     if (!editable || date > easternDate()) return;
     try {
       const saved = await changeDay(localStorage, date, change, navigator.locks);
-      setRecords(current => ({ days: { ...current.days, [date]: saved } }));
+      setRecords(current => ({ ...current, days: { ...current.days, [date]: saved } }));
       setStatus('');
       return true;
     } catch {
@@ -212,11 +264,34 @@ export default function Daybook() {
   }
 
   async function changeNote(value: string) {
-    const draft = { date, value };
-    setNoteDraft(draft);
-    await update(current => ({ ...current, note: value }));
-    setNoteDraft(current => current === draft ? undefined : current);
+    const pending = { value, failed: false };
+    setDrafts(current => ({ ...current, [date]: pending }));
+    const saved = await update(current => ({ ...current, note: value }));
+    setDrafts(current => {
+      if (current[date] !== pending) return current;
+      if (!saved) return { ...current, [date]: { value, failed: true } };
+      const rest = { ...current };
+      delete rest[date];
+      return rest;
+    });
   }
+
+  const reflection = date <= today && <details key={'reflection-' + date} className="db-plan-tools db-reflection"
+    onToggle={event => {
+      const panel = event.currentTarget;
+      if (panel.open) panel.scrollIntoView({ block: 'nearest' });
+    }}>
+    <summary>Private reflection{draft?.failed ? ' · Unsaved' : draft ? '' : day.note.trim() ? ' · Saved' : ''}</summary>
+    <label>{feast === 'christmas' ? 'Where did you make room for Jesus today?' :
+      feast === 'easter' ? 'Where did you recognize the risen Christ?' : 'Where did you notice God today?'}
+      <textarea aria-label="Private reflection (optional)" disabled={!editable} maxLength={10000} rows={3}
+        onFocus={event => event.currentTarget.scrollIntoView({ block: 'nearest' })}
+        value={draft?.value ?? day.note} onChange={event => void changeNote(event.target.value)} />
+    </label>
+    {draft?.failed ? <p role="alert">Reflection unsaved. Keep this window open.
+      <button type="button" onClick={() => changeNote(draft.value)}>Retry saving</button></p>
+      : <small>{draft ? 'Saving…' : 'Only on this device'}</small>}
+  </details>;
 
   function row(id: string, title: string, detail?: string) {
     return (
@@ -231,15 +306,13 @@ export default function Daybook() {
   const checklist = (view === 'Today' || view === 'Calendar') && withinAdvent && (
     <>
       {date > today && <p>Preview · Available on {dateLabel(date)}</p>}
-      {view === 'Today' && dates.some(value => value < date && records.days[value]) &&
-        !records.days[dates[index - 1]] && <p>Pick up with your next practice</p>}
       {view !== 'Today' && <section className="db-card db-feature">
-        <h2>Today’s Advent action</h2>
-        {row('action', actions[date])}
+        <h2>Advent action</h2>
+        {row('action', adventPrompt)}
       </section>}
-      <div className="db-groups">
+      {family && <div className="db-groups">
       {categories.map(category => {
-        const entries = items(date).filter(item => item.category === category && item.id !== 'action');
+        const entries = adventItems(records, date).filter(item => item.category === category && item.id !== 'action');
         const groupId = 'db-group-' + category.toLowerCase();
         const isExpanded = Boolean(expanded[category]);
         return (
@@ -258,18 +331,13 @@ export default function Daybook() {
                 <details className="db-practice-details">
                   <summary>Instructions <span className="sr-only">for {item.title}</span></summary>
                   <p>{item.id === 'movement' ? schedule.detail : item.detail}</p>
+                  {item.id === 'hallow' && <p>Without Hallow, read Luke 1:26–38 and spend a minute with Mary’s yes.</p>}
                 </details>
                 {item.id === 'hallow' && <a href="https://hallow.com/blog/pray25/" target="_blank" rel="noreferrer">Open Hallow</a>}
 
                 {item.id === 'movement' && <button ref={movementLink} onClick={openTraining}>
                   View movement challenge
                 </button>}
-                {item.id === 'examen' && <details className="db-practice-details">
-                  <summary>Private reflection</summary>
-                  <textarea aria-label="Private reflection (optional)" disabled={!editable} maxLength={10000}
-                    value={noteDraft?.date === date ? noteDraft.value : day.note}
-                    onChange={event => void changeNote(event.target.value)} />
-                </details>}
               </div>
             ))}
             {category === 'Physical' && <p>{foodReminder}</p>}
@@ -277,8 +345,8 @@ export default function Daybook() {
           </section>
         );
       })}
-      </div>
-      {date === first && <p className="db-availability">Hallow starts tomorrow</p>}
+      </div>}
+      {family && date === first && <p className="db-availability">Hallow starts tomorrow</p>}
     </>
   );
 
@@ -311,6 +379,7 @@ export default function Daybook() {
           <span>{date > today ? 'Opens ' + shortDate.format(dateObject(date)) :
             day.checks.movement ? 'Challenge complete' : 'Mark complete'}</span>
         </label>
+        {date !== today && <button type="button" className="db-training-return" onClick={() => selectChallenge(today)}>Jump to today</button>}
         {origin && <button className="db-training-return" type="button" onClick={returnToTrainingOrigin}>
           Back to {origin.view === 'Calendar' ? 'Journey' : origin.view}
         </button>}
@@ -327,6 +396,7 @@ export default function Daybook() {
               onClick={() => nextWeek && chooseDate(nextWeek)}><ChevronRight aria-hidden="true" /></button>
           </div>
         </div>
+        <p className="db-week-total" aria-live="polite">{week.filter(value => records.days[value]?.checks.movement).length} of {week.length} days complete</p>
         <ul className="db-challenge-list">{week.map(value => {
           const activity = plan(value);
           const completed = Boolean(records.days[value]?.checks.movement);
@@ -349,33 +419,37 @@ export default function Daybook() {
     const saved = sets.filter(set => set.weight || set.reps);
     return saved.length ? [{ date: value, exercise, sets: saved }] : [];
   }));
+  const familyElapsed = elapsed.filter(value => familyRoutine(records, value));
+  const hallowDays = familyElapsed.filter(value => value !== first);
   const progress = showAdventProgress ? totals(records, today) : null;
   const progressView = progress && (
     <section className="db-card db-progress">
       <h2>{today > last ? 'Advent season summary' : 'Advent progress'}</h2>
-      <p className="db-progress-total"><strong>{progress.done}</strong> of {progress.planned} check-ins</p>
-      <ul className="db-progress-breakdown">{categories.map(category => {
+      <p className="db-progress-total"><strong>{progress.done}</strong>{familyElapsed.length
+        ? ' of ' + progress.planned + ' check-ins'
+        : progress.done === 1 ? ' Advent action completed' : ' Advent actions completed'}</p>
+      {familyElapsed.length > 0 && <ul className="db-progress-breakdown">{categories.map(category => {
         const count = totals(records, today, category);
         return <li key={category}>
           <span>{category}</span><small>{count.done} of {count.planned}</small>
           <progress max={count.planned || 1} value={count.done} aria-label={category} />
         </li>;
-      })}</ul>
-      <div className="db-progress-stats">
-      <p>Hallow Pray25 · {elapsed.filter(value => records.days[value]?.checks.hallow).length} of 25 sessions</p>
-      <p>Movement · {elapsed.filter(value => records.days[value]?.checks.movement).length} of {elapsed.length} planned days, including rest</p>
-      <p>Partial days · {elapsed.filter(value => {
+      })}</ul>}
+      {familyElapsed.length > 0 && <div className="db-progress-stats">
+      {hallowDays.length > 0 && <p>Hallow Pray25 · {hallowDays.filter(value => records.days[value]?.checks.hallow).length} of {hallowDays.length} sessions so far</p>}
+      <p>Movement · {familyElapsed.filter(value => records.days[value]?.checks.movement).length} of {familyElapsed.length} planned days, including rest</p>
+      <p>Partial days · {familyElapsed.filter(value => {
         const count = Object.keys(records.days[value]?.checks ?? {}).length;
-        return count > 0 && count < items(value).length;
+        return count > 0 && count < adventItems(records, value).length;
       }).length}</p>
-      </div>
+      </div>}
       {liftHistory.length > 0 && <details><summary>Saved lift history</summary>
         <ul>{liftHistory.map(({ date: value, exercise, sets }) => <li key={value + exercise}>
           <strong>{exercise}</strong> · {dateLabel(value)}
           <p>{sets.map(set => [set.weight && set.weight + ' lb', set.reps && set.reps + ' reps'].filter(Boolean).join(' × ')).join(', ')}</p>
         </li>)}</ul>
       </details>}
-      {today > last && <button onClick={() => navigate('Calendar', last)}>Review Advent history</button>}
+      {today > last && <button onClick={() => openRecordedDay(last)}>Review Advent history</button>}
     </section>
   );
 
@@ -383,77 +457,98 @@ export default function Daybook() {
     <p>A Franciscan devotion in preparation for the feast of St. Michael.</p>
   </DevotionRibbon>;
 
+  // Never briefly show the 2026 Advent checklist while the local clock and
+  // the two device stores are still opening, especially on an offline launch.
+  if (!localDate) return <main className="db-launch"><span role="status">Opening Cadence…</span></main>;
+
   return (
-    <main className="db-shell" data-season={season} data-view={view.toLowerCase()}>
+    <main className="db-shell" data-season={season} data-part={chapter.part} data-view={view.toLowerCase()}>
       {view !== 'Calendar' && <header className="db-header">
         <div className="db-header-copy">
           <p>Cadence</p>
           <h1 ref={pageTitle} tabIndex={-1}>{heading}</h1>
           <p key={themeDate} className="db-header-date" data-date-direction={direction}>
             <time dateTime={themeDate}>{dateLabel(themeDate)}</time>
-            {withinAdvent && themeDate === date && ` · Advent day ${index + 1}`}
+            {view === 'Today' && <span> · Day {chapter.days.indexOf(date) + 1} of {chapter.days.length}</span>}
           </p>
         </div>
-        {season !== 'advent' && view !== 'Today' && <div className="db-header-art">
-          <SeasonArt season={season} />
-        </div>}
+        {view === 'Today' && <button className="db-demo-shortcut" type="button" aria-haspopup="dialog" onClick={() => setDemos(true)}><Sparkles size={15} aria-hidden="true" /> Demos</button>}
       </header>}
       {view === 'Today' && <>
-        {withinAdvent && !summary && <section className="db-today-practice db-hero-action" aria-labelledby="today-action">
+        {feast && <section className="db-today-practice live-celebration">
+          <p className="db-practice-caption">{feastDay(chapter, date) ?? ('Day ' + (chapter.days.indexOf(date) + 1) + ' of ' + chapter.title)}</p>
+          <h2>{feast === 'christmas' ? 'Joy to the world!' : 'Alleluia! Christ is risen.'}</h2>
+          <button type="button" onClick={() => setStory({ feast, mode: 'live' })}>
+            {celebrations[feast].invitation} <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </section>}
+        {withinAdvent && <section className="db-today-practice db-hero-action" aria-labelledby="today-action">
           <p className="db-practice-caption">Today’s Advent action</p>
-          <h2 id="today-action">{actions[date]}</h2>
+          <h2 id="today-action">{adventPrompt}</h2>
           <label className="db-row db-challenge-check">
             <input type="checkbox" disabled={!editable} checked={Boolean(day.checks.action)}
-              aria-label={'Complete practice: ' + actions[date]} onChange={event => check('action', event.currentTarget)} />
+              aria-label={'Complete practice: ' + adventPrompt} onChange={event => check('action', event.currentTarget)} />
             <span>{date > today ? 'Opens ' + shortDate.format(dateObject(date)) : day.checks.action ? 'Practice complete' : 'Mark complete'}</span>
           </label>
         </section>}
         {devotionRibbon}
-        {tally.total > 0 && <div className="db-practices-heading"><h2>Daily practices</h2>
+        {summary && !active && !seasonalError && ready && !feast && seasonPlan}
+        {tally.total > (withinAdvent ? 1 : 0) && <div className="db-practices-heading"><h2>{tally.done === tally.total ? 'All done today' : 'Daily practices'}</h2>
           <small aria-live="polite">{tally.done} of {tally.total} complete</small>
         </div>}
+        {invitation && <div className="db-feast-action">{row('feast', invitation)}</div>}
         <SeasonalRoutines data={seasonal} date={today} today={today} />
-        {!summary && checklist}
-        {ready && !seasonalError && !followingPlan(seasonal, chapter) && <button type="button" className="db-open-journey" onClick={() => {
-          cadenceHaptic('selection');
-          navigate('Calendar', today);
-        }}>
-          Set up {chapter.title}
-        </button>}
-        {summary && today > last && <details className="db-card db-progress-tools"><summary>Advent 2026 history</summary>{progressView}</details>}
+        {checklist}
+        {reflection}
+        {ready && !seasonalError && (active || withinAdvent || feast) && <details className="db-plan-tools" key={chapter.days[0]}>
+          <summary>{active ? 'Your ' + chapter.title + ' plan' : 'Set up ' + chapter.title + ' practices'}</summary>
+          {seasonPlan}
+        </details>}
+        {ready && withinAdvent && <AdventRoutine today={today} records={records}
+          onChange={familyDays => setRecords(current => ({ ...current, familyDays }))} />}
+        {ready && !seasonalError && next && today >= practiceRelease(next.days[0]) &&
+          <details className="db-plan-tools" key={next.days[0]}>
+            <summary>{followingPlan(seasonal, next) ? next.title + ' ready' : 'Prepare for ' + next.title} · {shortDate.format(dateObject(next.days[0]))}</summary>
+            <SeasonPlan chapter={next} today={today} date={next.days[0]} data={seasonal} />
+          </details>}
+        {demos && <FeastDemos chapters={chapters} onOpen={selection => { setDemos(false); setStory(selection); }} onClose={() => setDemos(false)} />}
       </>}
       {view === 'Calendar' && <div className="db-journey">
-        <JourneyMap titleRef={pageTitle} date={date} today={today} records={records} seasonal={seasonal} direction={direction} onSelect={chooseDate} onOpen={() => {
+        <JourneyMap onStory={setStory} titleRef={pageTitle} date={date} today={today} records={records} seasonal={seasonal} direction={direction} onSelect={chooseDate} onOpen={() => {
           cadenceHaptic('selection');
           focusJourneyDay();
         }} />
         {devotionRibbon}
         {hasChecklist && <section aria-labelledby="journey-day-heading">
           <h2 id="journey-day-heading" ref={journeyDay} tabIndex={-1}>{dateLabel(date)}</h2>
+          {invitation && <div className="db-feast-action">{row('feast', invitation, date > today ? 'Opens ' + dateLabel(date) : undefined)}</div>}
           <SeasonalRoutines data={seasonal} date={date} today={today} />
           {withinAdvent && <div className="db-calendar-day" data-date-direction={direction} key={date}>{checklist}</div>}
-          {!withinAdvent && day.checks.movement && <section className="db-card">
+          {!family && day.checks.movement && <section className="db-card">
             <h3>Movement recorded</h3>
             <p>{schedule.title}</p>
             <button ref={movementLink} type="button" onClick={openTraining}>View movement challenge</button>
           </section>}
+          {reflection}
         </section>}
       </div>}
       {(view === 'Training' || view === 'Progress') && devotionRibbon}
       {view === 'Training' && trainingView}
       {view === 'Progress' && <>
         <LifetimeJourney records={records} seasonal={seasonal} today={today} onOpenDay={openRecordedDay} onOpenToday={() => navigate('Today')} />
-        <details className="db-card db-progress-tools">
-          <summary>Advent stats{liftHistory.length > 0 && ' and lift history'}</summary>
+        {showAdventProgress && <details className="db-card db-progress-tools">
+          <summary>Advent 2026{liftHistory.length > 0 && ' and lift history'}</summary>
           {progressView}
-        </details>
+        </details>}
         <details className="db-card db-progress-tools">
-          <summary>Manage seasonal practices</summary>
+          <summary>Personal practices</summary>
           <SeasonalRoutines data={seasonal} date={today} today={today} manage />
         </details>
+        <DeviceStatus />
       </>}
-      {seasonalError && <p role="alert">Your saved seasonal practices could not be opened.</p>}
-      <p role="status">{status}</p>
+      {seasonalError && <p role="alert" className="db-message">Your saved seasonal practices could not be opened.</p>}
+      <p role="status" className="db-message" data-failed={status.includes('could not') || undefined}>{status}</p>
+      {story && <Celebration key={story.feast + story.mode} story={story} onClose={() => setStory(null)} onAdd={addToToday} />}
       <nav className="db-nav" aria-label="Daybook">
         <span className="db-tab-highlight" aria-hidden="true" style={{ '--db-tab-index': views.indexOf(view) } as CSSProperties}>
           <span key={view} className="db-tab-surface" data-travel={tabDirection} />

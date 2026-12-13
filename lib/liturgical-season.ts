@@ -16,7 +16,7 @@ function utc(year: number, month: number, day: number) {
 }
 
 // Gregorian computus (Meeus/Jones/Butcher). Return Easter Sunday at UTC midnight.
-function easterSunday(year: number): number {
+export function easterSunday(year: number): number {
   const golden = year % 19;
   const century = Math.floor(year / 100);
   const remainder = year % 100;
@@ -28,6 +28,13 @@ function easterSunday(year: number): number {
   return utc(year, Math.floor(date / 31) - 1, date % 31 + 1);
 }
 
+export function christmasFeasts(year: number) {
+  const januarySecond = utc(year, 0, 2);
+  const epiphany = januarySecond + ((7 - new Date(januarySecond).getUTCDay()) % 7) * day;
+  const baptism = epiphany + (new Date(epiphany).getUTCDate() >= 7 ? 1 : 7) * day;
+  return { epiphany, baptism };
+}
+
 export function liturgicalSeasonForDate(iso: string): LiturgicalSeason {
   const date = new Date(iso + 'T00:00:00Z');
   const year = date.getUTCFullYear();
@@ -35,9 +42,7 @@ export function liturgicalSeasonForDate(iso: string): LiturgicalSeason {
   const christmas = utc(year, 11, 25);
   const lastAdventSunday = utc(year, 11, 24);
   const advent = lastAdventSunday - (21 + new Date(lastAdventSunday).getUTCDay()) * day;
-  const januarySecond = utc(year, 0, 2);
-  const epiphany = januarySecond + ((7 - new Date(januarySecond).getUTCDay()) % 7) * day;
-  const baptism = epiphany + (new Date(epiphany).getUTCDate() >= 7 ? 1 : 7) * day;
+  const { baptism } = christmasFeasts(year);
   if (time >= christmas || time <= baptism) return 'christmas';
   if (time >= advent) return 'advent';
   const easter = easterSunday(year);

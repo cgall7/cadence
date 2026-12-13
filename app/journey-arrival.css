@@ -1,11 +1,10 @@
 .journey-arrival {
-  position: absolute;
-  inset: 0;
+  position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  container-type: size;
+  container-type: inline-size;
   background: #19171d;
   color: #fff5e5;
   animation: journey-arrive .65s cubic-bezier(.18,.72,.24,1);
@@ -16,7 +15,7 @@
 }
 .journey-arrival-picture {
   position: relative;
-  flex: 1 1 0;
+  height: clamp(16rem, min(100cqw, 49svh), 29rem);
   min-height: 0;
   margin-block-end: -1rem;
   container-type: size;
@@ -102,14 +101,12 @@
   content: '';
   position: absolute;
   inset: auto 0 100%;
-  height: clamp(1.5rem, 5cqh, 3rem);
+  height: clamp(1.5rem, 5cqw, 3rem);
   background: linear-gradient(0deg, #19171d, #19171d9e 34%, transparent);
   pointer-events: none;
 }
 .journey-arrival-copy {
-  max-height: 82cqh;
-  overflow: auto;
-  scrollbar-color: #998b7a transparent;
+
   padding: .2rem var(--gutter) .85rem;
 }
 .db-shell .journey-arrival .journey-arrival-place {
@@ -148,29 +145,22 @@
   font-size: .94rem;
   line-height: 1.45;
 }
-.journey-arrival-practices, .journey-arrival-release {
-  border-top: 1px solid #e6cda242;
+.db-shell .journey-arrival .journey-arrival-release {
+  display: flex; align-items: center; gap: .55rem; min-height: 48px;
+  color: #f0d3ab; font-size: .9rem; border-top: 1px solid #e6cda242;
 }
-.db-shell .journey-arrival-practices > summary, .db-shell .journey-arrival .journey-arrival-release {
-  display: flex;
-  align-items: center;
-  gap: .55rem;
-  min-height: 44px;
-  color: #f0d3ab;
-  font-size: .88rem;
+.db-shell .journey-map .journey-celebrate {
+  display: flex; align-items: center; justify-content: center; gap: .7rem;
+  padding: .6rem 1.1rem; margin: 1rem 0; min-height: 48px;
+  color: #231c2a; background: #ffdc99; font-weight: 650; border-radius: 30px;
 }
-.journey-arrival-practices > summary { list-style: none; }
-.journey-arrival-practices > summary::-webkit-details-marker { display: none; }
-.db-shell .journey-arrival-practices > summary::after { content: none; }
-.journey-practices-chevron { margin-inline-start: auto; }
-.journey-arrival-practices[open] .journey-practices-chevron { transform: rotate(180deg); }
 .journey-arrival .journey-plan {
   margin: 0;
-  padding: 0 0 .6rem;
-  border: 0;
+  padding: 1rem 0 .6rem;
+  border: 0; border-top: 1px solid #e6cda242; border-radius: 0;
   background: transparent;
 }
-.journey-arrival .journey-plan h3 { display: none; }
+.db-shell .journey-arrival .journey-plan h3 { color: #ffe0b0; font: 600 1rem/1.4 system-ui; }
 .journey-arrival .journey-plan ul { margin: 0 0 .5rem; }
 .db-shell .journey-arrival .journey-plan small { color: #dfc6a5; }
 .db-shell .journey-arrival .journey-plan textarea { color: #fff6e7; background: #252128; }
@@ -178,21 +168,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .journey-arrival { animation: none; }
-}
-
-/* Keep a wide, shallow window from cropping a full scene to a strip. */
-@media (min-width: 600px) and (max-height: 700px) {
-  .journey-arrival {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  }
-  .journey-arrival-picture { min-width: 0; margin: 0; }
-  .journey-arrival-caption { display: grid; align-items: center; min-height: 0; }
-  .journey-arrival-caption::before {
-    inset: 0 100% 0 auto;
-    width: 2.5rem;
-    height: auto;
-    background: linear-gradient(90deg, transparent, #19171d);
-  }
-  .journey-arrival-copy { padding-block: .75rem; max-height: 100cqh; }
 }

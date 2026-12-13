@@ -168,3 +168,22 @@ export const training: MovementChallenge[] = [
 ];
 
 export const foodReminder = "Set aside what you’d have spent on coffee or treats. Use it for a grocery gift card or give it to your parish pantry.";
+
+// The original 2026 family program stays available verbatim. The daily
+// invitation on its own can be kept by a person in any household.
+export const dailyAdventActions: Record<string, string> = {
+  ...actions,
+  '2026-11-29': 'Light the first Advent candle. Tell Jesus what you hope for as you wait for Christmas.',
+  '2026-11-30': 'Choose one person to pray for throughout Advent. Start with an Our Father today.',
+  '2026-12-01': 'Pray one decade of the Rosary for someone you love.',
+  '2026-12-02': 'Take over a chore someone else usually carries. Finish it without being asked.',
+  '2026-12-05': 'Choose food or a gift to give away. Pray for the person who will receive it.',
+  '2026-12-06': 'Bring a friend’s intention to Mass today.',
+  '2026-12-09': 'Give someone 15 minutes of undivided attention. Ask how they’re doing and listen.',
+  '2026-12-13': 'On Gaudete Sunday, name one thing that brought you joy. Share it with someone.',
+  '2026-12-16': 'Set aside the cost of a favorite treat for a food pantry or parish collection.',
+  '2026-12-19': 'Invite a friend to join you in one small act of service today.',
+  '2026-12-20': 'Read Luke 1:26–38. Imagine Mary’s surprise when the angel calls her by name.',
+  '2026-12-23': 'Ask someone what would take the most pressure off tomorrow. Help with one thing.',
+  '2026-12-24': 'Read Luke 2:1–20. Welcome Jesus into your home and thank God for one grace of Advent.',
+};

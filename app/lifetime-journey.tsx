@@ -24,7 +24,7 @@ export default function LifetimeJourney({ records, seasonal, today, onOpenDay, o
     return day.toISOString().slice(0, 10);
   }).filter(date => date >= '0001-01-01') : [];
   return <section className="db-card db-recent-journey" aria-labelledby="recent-journey-heading">
-    <h2 id="recent-journey-heading">Recent journey</h2>
+    <h2 id="recent-journey-heading">{recent ? 'Recent journey' : 'Start with today'}</h2>
     {recent ? <>
       <p className="db-recent-season"><strong>{recent.name}</strong> · {dayCount(recent.days)}<br />
         <small>Last practiced {dateFormat.format(new Date(recent.latest + 'T00:00:00Z'))}</small>
@@ -36,7 +36,7 @@ export default function LifetimeJourney({ records, seasonal, today, onOpenDay, o
           return journey.activityDates.includes(date)
             ? <button type="button" className="db-activity-day" key={date} data-recorded
                 aria-label={`Review activity for ${dateLabel(date)}`} onClick={() => onOpenDay(date)}>{label}</button>
-            : <span className="db-activity-day" key={date} aria-label={`${dateLabel(date)}, no activity`}>{label}</span>;
+            : <span role="img" className="db-activity-day" key={date} aria-label={`${dateLabel(date)}, no activity`}>{label}</span>;
         })}
       </div>
       <button type="button" className="db-progress-primary" onClick={() => onOpenDay(recent.latest)}>Review latest day <ArrowRight size={17} aria-hidden="true" /></button>
@@ -44,12 +44,14 @@ export default function LifetimeJourney({ records, seasonal, today, onOpenDay, o
         <p><strong>{dayCount(journey.days)} of practice</strong> · {journey.checkIns} {journey.checkIns === 1 ? 'check-in' : 'check-ins'}</p>
         <ul>{journey.seasons.map(s => <li key={s.latest} className="db-row"><div>
           <strong>{s.name}</strong> · {dayCount(s.days)}<br/>
-          <small>Last practiced {dateFormat.format(new Date(s.latest + 'T00:00:00Z'))}</small>
+          <button className="db-history-link" type="button" onClick={() => onOpenDay(s.latest)}>
+            Review {dateFormat.format(new Date(s.latest + 'T00:00:00Z'))} <ArrowRight size={15} aria-hidden="true" />
+          </button>
           {s.routines.length > 0 && <div><small>{s.routines.join(' · ')}</small></div>}
         </div></li>)}</ul>
       </details>
     </> : <>
-      <p>Your first check-in or reflection will appear here.</p>
+      <p>Choose a practice on Today. Your first check-in or reflection will appear here.</p>
       <button type="button" className="db-progress-primary" onClick={onOpenToday}>Open Today <ArrowRight size={17} aria-hidden="true" /></button>
     </>}
   </section>;

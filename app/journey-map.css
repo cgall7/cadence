@@ -37,8 +37,8 @@
 .journey-trail {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 3 / 2;
-  background: #252235 url('/images/journey-nativity-map.webp') center / 100% 100% no-repeat;
+  aspect-ratio: 2 / 3;
+  background: #252235 url('/images/pilgrim-year.webp') center / 100% 100% no-repeat;
 }
 .journey-trail canvas {
   position: absolute;
@@ -50,20 +50,6 @@
   mix-blend-mode: screen;
 }
 .journey-trail canvas[data-traveling] { visibility: visible; }
-.db-shell .journey-trail button {
-  position:absolute; transform:translate(-50%,-50%); width:44px; min-height:44px;
-  display:grid; place-items:center; padding:0; background:none; border:0;
-}
-.journey-trail button span {
-  display:grid; place-items:center; width:25px; height:25px; border:1px solid #f5dab1;
-  border-radius:50%; background:#201a2be8; color:#fff0d8; font-size:.76rem; font-weight:750;
-  box-shadow:0 2px 8px #100b19;
-}
-.journey-trail button[aria-pressed=true] span { background:#ffce8c; color:#21170c; box-shadow:0 0 0 3px #ffce8c66,0 0 18px #ffb454; }
-.db-shell .journey-season-caption {
-  padding:.85rem .85rem .45rem; color:#fff; font-size:1.32rem; font-weight:750;
-}
-.journey-season-caption small,.journey-destination small { display:block; color:var(--map-quiet); font-size:.78rem; font-weight:500; }
 .journey-days { display:grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .24rem; padding: 0 .75rem .75rem; }
 .db-shell .journey-days button { padding: 0; position: relative; font-variant-numeric: tabular-nums; }
 .journey-destination,.journey-links {
@@ -76,14 +62,6 @@
 
 .db-shell .journey-destination button { background:var(--map-signal); color:#21170c; padding-inline:1rem; font-weight:750; }
 
-.journey-trail button[aria-current]::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 2px solid #91e6d4;
-  border-radius: 50%;
-  pointer-events: none;
-}
 .journey-map-key {
   display: flex;
   justify-content: center;
@@ -95,7 +73,6 @@
   font-size: .72rem;
 }
 .journey-map-key span { display: inline-flex; align-items: center; gap: .25rem; }
-.journey-chapter { margin: 0 .75rem; border: 1px solid var(--map-line); border-radius: 12px; overflow: hidden; }
 .journey-chapter-frame {
   position: relative;
   aspect-ratio: 3 / 1;
@@ -126,7 +103,6 @@
   background-position: center top;
 }
 .journey-chapter-frame[data-art=michael] img { object-position: center top; }
-.db-shell .journey-season-caption { margin: 0; padding: .6rem .75rem; }
 .db-shell .journey-days button {
   display: grid;
   justify-items: center;
@@ -171,22 +147,6 @@
 }
 .db-shell .journey-year h2 { font-size: .9rem; font-variant-numeric: tabular-nums; font-weight: 650; }
 .db-shell .journey-mast .journey-year button { width: 44px; background: transparent; border: 0; border-radius: 50%; }
-.journey-trail { aspect-ratio: 3/2; }
-.journey-chapter {
-  position: relative;
-  width: clamp(9rem, 46vw, 13rem);
-  max-width: min(65%, 16rem);
-  margin: clamp(-6rem,-15vw,-3rem) auto .4rem var(--gutter);
-  overflow: hidden;
-  background: #262232;
-  border: 1px solid #ad94ba88;
-  border-radius: 17px;
-  box-shadow: 0 5px 16px #100d2166;
-  pointer-events: none;
-}
-.journey-chapter-frame { width: 100%; aspect-ratio: 3.7; }
-.db-shell .journey-season-caption { font-size: 1.25rem; font-weight: 620; letter-spacing: -.035em; padding: .5rem .75rem .65rem; }
-.journey-season-caption small { margin-top: .18rem; letter-spacing: 0; }
 .journey-map-key { justify-content: start; padding-inline: var(--gutter); }
 .db-shell .journey-week { padding-inline: var(--gutter); border-top: 1px solid var(--map-line); }
 .db-shell .journey-week button { border-radius: 50%; }
@@ -200,20 +160,6 @@
   font-size: .78rem;
   color: #e0d6e9;
   font-variant-numeric: tabular-nums;
-}
-.journey-trail button[data-landmark] span {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  transform: rotate(45deg);
-}
-.journey-trail button[data-landmark] svg { transform: rotate(-45deg); }
-.db-shell p.journey-calendar-note {
-  margin: 0;
-  padding: .15rem var(--gutter) .9rem;
-  color: #ded7e4;
-  font-size: .875rem;
-  line-height: 1.45;
 }
 .journey-destination .journey-observance { max-width: 30ch; margin-block: .25rem; color: #f4d6ab; }
 
@@ -243,3 +189,4 @@
 .journey-plan .plan-toggle { display: block; }
 .journey-plan .plan-status:not(:empty) { margin-top: .25rem; font-size: .875rem; }
 .journey-chapter-frame[data-art=triduum] { background-image: url('./journey-previews/triduum.webp?inline'); }
+.journey-destination small { display: block; color: var(--map-quiet); font-size: .78rem; font-weight: 500; }

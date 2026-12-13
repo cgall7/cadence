@@ -1,0 +1,103 @@
+/* Keep the same typography and reading surfaces across the four tabs. */
+.db-shell[data-view] .db-header .db-header-copy h1 {
+  font: 400 clamp(2.55rem, 9vw, 4rem)/1 Georgia, serif;
+  letter-spacing: -.045em; max-width: 100%; color: #fff7e9; text-shadow: 0 2px 13px #100c20;
+}
+.db-shell[data-view] .db-header-copy .db-header-date { font-size: .86rem; margin-top: .7rem; }
+.db-shell[data-view] .db-header { align-items: end; min-height: clamp(12.8rem,53vw,17rem); }
+.db-shell[data-view] .db-header-copy > p:first-child { color: #fff0d1; margin-bottom: .85rem; }
+.db-shell[data-view=today] .db-header {
+  container: today-art / inline-size; min-height: clamp(205px, 53vw, 272px);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto;
+  gap: 0; padding-top: max(.82rem, env(safe-area-inset-top));
+}
+.db-shell[data-view=today] .db-header-copy { display: contents; }
+.db-shell[data-view=today] .db-header-copy > p:first-child { grid-column: 1; grid-row: 1; align-self: end; }
+.db-shell[data-view=today] .db-header .db-header-copy h1 { grid-row: 2; grid-column: 1 / -1; padding-top: .3rem; }
+.db-shell[data-view=today] .db-header-copy .db-header-date { grid-row: 3; grid-column: 1 / -1; }
+.db-shell[data-view=today][data-part] .db-header::before {
+  background-image: linear-gradient(0deg, #0f101be8, #100e1c33 67%, transparent),
+    linear-gradient(90deg,#0f12204d, transparent 65%), var(--today-scene,url('/images/journey-abbey.webp'));
+  background-position: center,center, var(--today-position, center);
+  image-rendering: auto;
+}
+.db-shell[data-part=christmas] { --today-scene: url('/images/magi.webp'); --today-position: 50% 36%; }
+.db-shell[data-part=easter] { --today-scene: url('/images/scene-easter.webp'); --today-position: 50% 24%; }
+.db-shell[data-part=triduum] { --today-scene: url('/images/scene-triduum.webp'); }
+.db-shell[data-part=lent] { --today-scene: url('/images/scene-lent.webp'); }
+.db-shell[data-part=winter] { --today-scene: url('/images/scene-winter.webp'); }
+.db-shell[data-part=summer] { --today-scene: url('/images/scene-summer.webp'); }
+.db-shell[data-part=michael] { --today-scene: url('/images/scene-michael.webp'); }
+.db-shell[data-part=autumn] { --today-scene: url('/images/scene-autumn.webp'); }
+.db-shell .db-demo-shortcut {
+  grid-row: 1; grid-column: 2; align-self: start;
+  border-radius: 30px; color: #fff3d7; background: #17172fc9; border: 1px solid #ffefc96b;
+  font-weight: 600; padding: .4rem .86rem; font-size: .82rem; display: flex; gap: .45rem; align-items: center;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); z-index: 1;
+}
+.db-shell[data-view=today] .db-today-practice h2 { font: 400 clamp(1.45rem,5.6vw,2.05rem)/1.22 Georgia,serif; letter-spacing: -.02em; }
+.db-shell .live-celebration { background: linear-gradient(135deg,#302744,#1d1c33); }
+.db-shell[data-part=easter] .live-celebration { background: linear-gradient(135deg,#1c393e,#162727); border-color: #36504c; }
+.db-shell .live-celebration .db-practice-caption { color: #ffda9a; }
+.db-shell .live-celebration button {
+  display: inline-flex; align-items: center; gap: .75rem; min-height: 48px; padding: .65rem 1.15rem;
+  background: #ffdd9e; color: #271c31; border-radius: 99px; font-weight: 650;
+}
+.db-shell .db-plan-tools { margin: 0; border-bottom: 1px solid var(--rule); }
+.db-shell .db-plan-tools summary { width: 100%; min-height: 54px; color: #e7d2f6; font-size: .94rem; }
+.db-shell[data-view=today] .journey-plan { margin: 0 0 1rem; padding: 1.2rem; position: relative; }
+.db-shell[data-view=today] > .journey-plan { margin-top: -1.1rem; }
+.db-shell .db-plan-tools .journey-plan h3 { display: none; }
+.db-shell .db-plan-tools .journey-plan ul { margin-top: 0; }
+.db-shell .journey-plan h3 { font: 500 1.55rem/1.2 Georgia,serif; color: #fff0d7; }
+.db-shell .journey-plan .plan-toggle { display: inline-block; margin-inline-start: .75rem; }
+.db-shell .db-season-checks { margin-block: .25rem; }
+.db-shell .db-season-checks label { cursor: pointer; }
+.db-shell .db-season-checks strong { font-size: 1.05rem; font-weight: 520; }
+.db-shell .db-header + .db-practices-heading { margin-top: 1rem; }
+.db-shell .db-history-link { display: flex; align-items: center; gap: .5rem; color: #bce6d7; font-size: .88rem; }
+.db-shell .db-message:not(:empty) { padding: .8rem; color: #ffdda8; }
+.db-shell .db-nav { z-index: 5; }
+.db-shell :is(button,summary,input,textarea,a) { scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+.db-feast-action .db-row { cursor: pointer; }
+.db-feast-action strong { font: 400 1.23rem/1.35 Georgia,serif; letter-spacing: -.012em; }
+.db-week-total { font-size: .84rem; margin-bottom: .55rem; color: #ffe0b4; }
+.db-shell .db-header-copy > p:first-child::before { filter: none; }
+.db-device { padding: 0 0 1rem; max-width: 60ch; }
+.db-device p { margin-top: .65rem; color: #c3d0ce; font-size: .93rem; }
+.db-device p[role=status] { color: #bce6d7; }
+.db-shell .db-calendar-day .db-feature { margin-top: .7rem; }
+.db-shell[data-view=calendar] #journey-day-heading { scroll-margin-top: max(1rem,env(safe-area-inset-top)); }
+.db-shell .db-message[data-failed], .db-shell > .db-message[role=alert] {
+  position: sticky; bottom: calc(5.3rem + env(safe-area-inset-bottom)); z-index: 3;
+  background: #442432; color: #fff3ea; border-radius: 12px;
+}
+.db-shell[data-view=today] .db-header-copy > p:first-child::before { filter: none; }
+.db-launch {
+  display: grid; place-items: center; min-height: 100svh; background: #101518; color: #ffdfa9;
+  font: 500 1.4rem Georgia,serif;
+}
+.db-shell .db-reflection, .db-shell .db-family { color: #d7d7df; font-size: .94rem; }
+.db-shell .db-reflection summary, .db-shell .db-family summary { color: #d7d7df; font-weight: 500; }
+.db-shell .db-reflection textarea {
+  display: block; padding: .8rem; border-radius: 14px; margin-block: .6rem;
+  font-size: 1rem; color: #fff5eb; background: #1e252c; border: 1px solid #68747a;
+}
+.db-reflection small { display: block; margin-bottom: 1rem; }
+.db-reflection [role=alert] button { display: block; color: #ffddad; text-decoration: underline; }
+.db-shell .db-family p { margin-bottom: .65rem; max-width: 55ch; }
+.db-shell .db-family button { margin: .4rem 0 1rem; color: #2a1e37; background: #e2c7f9; border-radius: 2rem; padding: .55rem 1rem; font-weight: 600; }
+.db-shell .db-reflection { scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+
+/* Give larger text room to reflow without squeezing the fixed navigation. */
+.db-shell .db-nav { container: tabs / inline-size; flex-wrap: wrap; border-radius: 32px; }
+.db-shell[data-view] { padding-bottom: calc(max(100px, 5rem) + env(safe-area-inset-bottom)); }
+@container today-art (max-width: 16rem) {
+  .db-shell[data-view=today] .db-header-copy > p:first-child { display: none; }
+  .db-shell[data-view=today] .db-header .db-header-copy h1 { font-size: 2rem; }
+}
+@container tabs (max-width: 13.7rem) {
+  .db-shell .db-nav .db-tab-highlight, .db-shell .db-nav button svg { display: none; }
+  .db-shell .db-nav button { flex-basis: 46%; min-height: 44px; padding: .25rem .1rem; }
+  .db-shell .db-nav:has(.db-tab-highlight) button[aria-current=page] { background: var(--glass-tint); }
+}

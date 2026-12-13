@@ -59,3 +59,29 @@ test('invalid dates, future changes and corrupt Advent data leave storage intact
   await assert.rejects(changeDay(storage, dates[0], mark), SyntaxError);
   assert.equal(storage.getItem(storageKey), '{');
 });
+
+test('feast and movement checks compose in either order and preserve Advent', async ({ mock }) => {
+  mock.timers.enable({ apis: ['Date'], now: new Date('2027-03-28T12:00:00Z') });
+  const storage = memoryStorage();
+  const original = JSON.stringify({ version: 1, days: { [dates[2]]: { ...emptyDay, note: 'Reflection' } } });
+  storage.setItem(storageKey, original);
+  const mark = (date: string, id: string) => changeDay(storage, date, day =>
+    ({ ...day, checks: { ...day.checks, [id]: true } }));
+  for (const date of ['2026-12-25', '2027-03-28']) {
+    const first = date.endsWith('25') ? 'movement' : 'feast';
+    await mark(date, first);
+    await mark(date, first === 'feast' ? 'movement' : 'feast');
+    const records = readDaybook(storage);
+    assert.deepEqual(records.days[date].checks, { movement: true, feast: true });
+    assert.deepEqual(dayProgress(records, emptySeasonal, date), { done: 1, total: 1, recorded: true });
+    await changeDay(storage, date, day => ({ ...day, checks: { movement: true } }));
+    assert.deepEqual(readDaybook(storage).days[date].checks, { movement: true });
+    await changeDay(storage, date, () => emptyDay);
+    assert.equal(readDaybook(storage).days[date], undefined);
+  }
+  await assert.rejects(mark('2027-03-29', 'feast'), /not opened/);
+  await assert.rejects(mark('2027-03-27', 'feast'), /check-ins/);
+  assert.equal(storage.getItem(storageKey), original);
+  assert.equal(storage.length, 1);
+  assert.ok(affectsDaybook('cadence.feast.v1.2026-12-25'));
+});
