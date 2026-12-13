@@ -546,43 +546,12 @@ body:has(.db-shell) { background: #090d10; }
   }
 }
 
-.db-shell[data-view=training] .db-training {
-  background: linear-gradient(124deg, #322e24, #242822 64%, #1d2726);
-  border: 1px solid #56554a;
-  border-radius: 24px;
-  box-shadow: inset 0 1px #fff4ce0c, 0 7px 18px #0001;
-}
-.db-challenge-heading, .db-week-heading {
+.db-week-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
-.db-challenge-heading h2 {
-  margin: .45rem 0 0;
-  font-size: clamp(1.8rem, 5.5vw, 2.75rem);
-  letter-spacing: -.05em;
-  line-height: 1.07;
-  text-wrap: balance;
-}
-.db-movement-caption {
-  color: #ffcf96;
-  font: 600 .69rem/1.4 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .1em;
-}
-.db-movement-icon {
-  display: grid;
-  place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background: #454238;
-  color: #ffdaac;
-}
-.db-movement-icon svg { width: 54%; height: 54%; stroke-width: 1.8; }
-.db-movement-brief { max-width: 43ch; margin: .85rem 0 1.15rem; line-height: 1.45; color: #e2e5da; }
 .db-challenge-check {
   display: inline-flex;
   align-items: center;
@@ -611,8 +580,6 @@ body:has(.db-shell) { background: #090d10; }
 .db-challenge-check:has(input:focus-visible) { outline: 3px solid #fff1de; outline-offset: 3px; }
 .db-challenge-check input:focus-visible { outline: none; }
 .db-challenge-check:has(input:enabled):active { filter: brightness(.91); }
-.db-training-return { display: block; margin-top: .6rem; color:#fbd4ac; text-decoration:underline; text-underline-offset:.2em; }
-.db-training-week { margin: 1.65rem .15rem; }
 .db-week-heading { margin-bottom: .65rem; }
 .db-week-heading h2 { font-size: 1.32rem; }
 .db-week-heading p { color: var(--secondary); margin-top:.16rem; font-size:.85rem; }
@@ -628,56 +595,14 @@ body:has(.db-shell) { background: #090d10; }
 }
 .db-week-arrows button:disabled { opacity: .4; }
 .db-week-arrows svg { width: 17px; height: 17px; }
-.db-challenge-list { display: grid; gap: 2px; padding: 0; list-style: none; }
-.db-challenge-list button {
-  display: grid;
-  grid-template-columns: 1.9rem 3.55rem minmax(0, 1fr) .8rem;
-  align-items: center;
-  gap: .55rem;
-  min-height: 49px;
-  padding: .38rem .52rem;
-  width: 100%;
-  color: #e7ede9;
-  text-align: start;
-  border-bottom: 1px solid #293437;
-}
-.db-challenge-list button[aria-current=true] {
-  border-radius: 13px;
-  background: #222d2d;
-  border-color: transparent;
-  box-shadow: inset 2px 0 #f9cc96;
-}
-.db-week-icon { display: grid; place-items: center; color:#b7c9bf; }
-.db-week-icon svg { width: 18px; height: 18px; stroke-width: 1.65; }
-.db-challenge-list time { font-variant-numeric:tabular-nums; color: #adbcba; font-size: .78rem; }
-.db-challenge-list strong { font-size: .92rem; line-height: 1.28; font-weight: 530; }
-.db-week-chevron { color: #a8b5b2; }
-.db-challenge-list [data-complete=true] .db-week-icon { color: #bdeacb; }
-.db-challenge-list [aria-current=true] strong { color: #ffdaab; }
-
 @media (max-width: 380px) {
   .db-shell:is([data-view=training],[data-view=progress]) .db-header-copy {
     width: 100%;
     text-shadow: 0 1px 6px #0e151c;
   }
-  .db-shell[data-view=training] .db-training { padding: 18px; }
-  .db-challenge-heading { gap: 10px; }
-  .db-challenge-heading h2 { overflow-wrap: normal; }
-  .db-movement-icon { width: 39px; height: 39px; border-radius: 12px; }
   .db-shell .db-nav { inset-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right)); }
   .db-shell .db-nav button { padding-inline: 0; font-size: .66rem; letter-spacing: -.015em; }
   .db-nav button span { white-space: nowrap; }
-  .db-challenge-list button {
-    grid-template-columns: 27px minmax(0, 1fr) 14px;
-    grid-template-areas: "icon date arrow" "icon title arrow";
-    column-gap: 10px;
-    row-gap: 2px;
-    padding-block: .48rem;
-  }
-  .db-week-icon { grid-area: icon; }
-  .db-challenge-list time { grid-area: date; }
-  .db-challenge-list strong { grid-area: title; }
-  .db-week-chevron { grid-area: arrow; }
 }
 
 .db-shell[data-view=today] .db-header {

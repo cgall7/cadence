@@ -49,7 +49,12 @@ export const backupSchema = z.object({
 export type Backup = z.infer<typeof backupSchema>;
 // Legacy backups contain the full family plan. A fresh device starts with
 // one daily action. The optional calendar lives outside the v1 backup.
-export type DaybookRecords = Pick<Backup, 'days'> & { familyDays?: string[] };
+export type DaybookRecords = Pick<Backup, 'days'> & {
+  familyDays?: string[];
+  // Daily prayer is independent of both the family program and a user's
+  // editable seasonal commitments. The original v1 backup stays readable.
+  prayers?: Record<string, true>;
+};
 export type Day = z.infer<typeof daySchema>;
 export type LiftSet = z.infer<typeof setSchema>;
 export const emptyDay: Day = { checks: {}, note: '', lifts: {} };
@@ -90,7 +95,7 @@ export function dayProgress(records: DaybookRecords, seasonal: SeasonalData, dat
   return {
     done: base.filter(item => entry?.checks[item.id]).length + routines.filter(r => r.checked.includes(date)).length,
     total: base.length + routines.length,
-    recorded: Boolean((!familyRoutine(records, date) && entry?.checks.movement) || entry?.note.trim() ||
+    recorded: Boolean(records.prayers?.[date] || (!familyRoutine(records, date) && entry?.checks.movement) || entry?.note.trim() ||
       Object.values(entry?.lifts ?? {}).some(sets => filledSets(sets).length)),
   };
 }

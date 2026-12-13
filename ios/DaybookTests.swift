@@ -51,4 +51,26 @@ final class DaybookTests: XCTestCase {
         tap("Today")
         XCTAssertTrue(app.descendants(matching: .any)["Demos"].waitForExistence(timeout: 5))
     }
+
+    func testTrainingAndPrayerVisit() {
+        tap("Training")
+        let movement = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Complete movement challenge")).firstMatch
+        let prayer = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Complete prayer")).firstMatch
+        XCTAssertTrue(movement.waitForExistence(timeout: 5))
+        XCTAssertTrue(prayer.waitForExistence(timeout: 5))
+        tap("Movement ideas")
+        tap("Close ideas")
+        let visit = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label IN %@", ["Pray now", "Pray again"])).firstMatch
+        XCTAssertTrue(visit.waitForExistence(timeout: 5))
+        visit.tap()
+        tap("Close prayer")
+        XCTAssertTrue(visit.waitForExistence(timeout: 5))
+        app.swipeUp()
+        tap("Next week")
+        tap("Jump to today")
+        XCTAssertTrue(visit.waitForExistence(timeout: 5))
+    }
 }

@@ -31,6 +31,7 @@ export function lifetimeJourney(records: DaybookRecords, seasonal: SeasonalData,
       record(date, completed);
     }
   }
+  for (const date of Object.keys(records.prayers ?? {})) record(date, 1);
   for (const routine of seasonal.routines) {
     for (const date of routine.checked) record(date, 1, routine.season);
   }

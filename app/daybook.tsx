@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cadenceHaptic } from '@/lib/cadence-haptics';
 import { savedCheckFeedback } from './check-feedback';
-import { ArrowRight, Sparkles, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleDot, Dumbbell, Footprints, Leaf, Mountain, Route, Sunrise, Trees } from 'lucide-react';
+import { ArrowRight, Sparkles, ChartNoAxesColumn, ChevronDown, Footprints, Route, Sunrise } from 'lucide-react';
 import { foodReminder } from '../lib/advent-content';
 import { registerPwa } from '../lib/pwa';
 import { journeyChapters, journeyYear } from '../lib/journey';
@@ -12,6 +12,7 @@ import { feastAction } from '../lib/feast-actions';
 import { addGift, celebrations, feastDay, feastFor, type Story } from '../lib/celebrations';
 import Celebration, { FeastDemos } from './celebration';
 import SeasonPlan from './season-plan';
+import Training, { TrainingLink, TrainingProgress } from './training';
 import AdventRoutine from './advent-routine';
 import { changeRoutines, affectsSeasonalRoutines, emptySeasonal, readSeasonalRoutines, seasonalChanged } from '../lib/season-routines';
 import { nextEasternMidnight } from '../lib/civil-date';
@@ -19,10 +20,10 @@ import SeasonalRoutines from './season-routines';
 import { liturgicalSeasonForDate, michaelDay, seasonNames } from '../lib/liturgical-season';
 import {
   adventAction, adventItems, categories, familyRoutine, dayProgress, dateLabel, dateObject, dates, easternDate, emptyDay,
-  first, last, plan, shiftTrainingDate, totals, trainingWeek,
+  first, last, plan, totals,
   type Day, type DaybookRecords,
 } from '../lib/daybook';
-import { affectsDaybook, changeDay, readDaybook } from '../lib/daybook-storage';
+import { affectsDaybook, changeDay, changePrayer, readDaybook } from '../lib/daybook-storage';
 import { DevotionRibbon } from './season-art';
 import JourneyMap from './journey-map';
 import DeviceStatus from './device-status';
@@ -30,13 +31,12 @@ import LifetimeJourney from './lifetime-journey';
 import './daybook.css';
 import './daybook-motion.css';
 import './daybook-season.css';
+import './training.css';
 
 const views = ['Today', 'Calendar', 'Training', 'Progress'] as const;
 const viewIcons = { Today: Sunrise, Calendar: Route, Training: Footprints, Progress: ChartNoAxesColumn };
 type View = typeof views[number];
 type TrainingOrigin = { view: 'Today' | 'Calendar'; date: string; scroll: number };
-const movementIcons = { rest: Leaf, game: CircleDot, strength: Dumbbell, outdoors: Trees, incline: Mountain };
-const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export default function Daybook() {
@@ -58,7 +58,6 @@ export default function Daybook() {
   const [direction, setDirection] = useState<'next' | 'previous' | undefined>();
   const [origin, setOrigin] = useState<TrainingOrigin | null>(null);
   const [tabDirection, setTabDirection] = useState<'forward' | 'back'>();
-  const challengeHeading = useRef<HTMLHeadingElement>(null);
   const movementLink = useRef<HTMLButtonElement>(null);
   const journeyDay = useRef<HTMLHeadingElement>(null);
   const pageTitle = useRef<HTMLHeadingElement>(null);
@@ -96,10 +95,13 @@ export default function Daybook() {
       if (hash === '#demo/christmas' || hash === '#demo/easter') {
         setDemos(false);
         setStory({ mode: 'demo', feast: hash === '#demo/christmas' ? 'christmas' : 'easter' });
-      } else if (hash === '#journey') {
+      } else if (hash === '#journey' || hash === '#training') {
         setDemos(false);
         setStory(null);
-        setView('Calendar');
+        setSelected(null);
+        setOrigin(null);
+        setView(hash === '#training' ? 'Training' : 'Calendar');
+        window.scrollTo({ top: 0, behavior: 'instant' });
       } else return;
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }
@@ -213,13 +215,13 @@ export default function Daybook() {
     if (next === date) return;
     cadenceHaptic('selection');
     setDirection(next > date ? 'next' : 'previous');
-    setSelected(next);
+    setSelected(next === today ? null : next);
   }
 
   function openTraining() {
     if (view !== 'Today' && view !== 'Calendar') return;
     cadenceHaptic('selection');
-    navigate('Training', date);
+    navigate('Training', date === today ? undefined : date);
     setOrigin({ view, date, scroll: window.scrollY });
   }
 
@@ -236,7 +238,7 @@ export default function Daybook() {
 
   function returnToTrainingOrigin() {
     if (!origin) return;
-    navigate(origin.view, origin.date);
+    navigate(origin.view, origin.date === today ? undefined : origin.date);
     pendingNavigation.current = { top: origin.scroll, returnToMovement: true };
   }
 
@@ -261,6 +263,24 @@ export default function Daybook() {
       return { ...current, checks };
     });
     if (saved) savedCheckFeedback(input, checked);
+  }
+
+  function checkPrayer(checked: boolean) {
+    if (!editable) return false;
+    try {
+      changePrayer(localStorage, date, checked);
+      setRecords(current => {
+        const prayers = { ...current.prayers };
+        if (checked) prayers[date] = true;
+        else delete prayers[date];
+        return { ...current, prayers };
+      });
+      setStatus('');
+      return true;
+    } catch {
+      setStatus('Your prayer could not be saved on this device. Please try again.');
+      return false;
+    }
   }
 
   async function changeNote(value: string) {
@@ -335,9 +355,6 @@ export default function Daybook() {
                 </details>
                 {item.id === 'hallow' && <a href="https://hallow.com/blog/pray25/" target="_blank" rel="noreferrer">Open Hallow</a>}
 
-                {item.id === 'movement' && <button ref={movementLink} onClick={openTraining}>
-                  View movement challenge
-                </button>}
               </div>
             ))}
             {category === 'Physical' && <p>{foodReminder}</p>}
@@ -350,69 +367,7 @@ export default function Daybook() {
     </>
   );
 
-  const week = view === 'Training' ? trainingWeek(date) : [];
-  const previousWeek = view === 'Training' ? shiftTrainingDate(date, -7) : null;
-  const nextWeek = view === 'Training' ? shiftTrainingDate(date, 7) : null;
-  const MovementIcon = movementIcons[schedule.kind];
-
-  function selectChallenge(value: string) {
-    chooseDate(value);
-    challengeHeading.current?.focus({ preventScroll: true });
-    challengeHeading.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-  }
-
-  const trainingView = view === 'Training' && (
-    <>
-      <section className="db-card db-training" aria-labelledby="movement-challenge">
-        <div className="db-challenge-heading">
-          <div>
-            <p className="db-movement-caption">{date === today ? 'Today’s movement' : 'Daily movement'}</p>
-            <h2 ref={challengeHeading} id="movement-challenge" tabIndex={-1}>{schedule.title}</h2>
-          </div>
-          <span className="db-movement-icon"><MovementIcon aria-hidden="true" /></span>
-        </div>
-        <p className="db-movement-brief">{schedule.detail}</p>
-        <label className="db-row db-challenge-check">
-          <input type="checkbox" checked={Boolean(day.checks.movement)} disabled={!editable}
-            aria-label={'Complete movement challenge: ' + schedule.title}
-            onChange={event => check('movement', event.currentTarget)} />
-          <span>{date > today ? 'Opens ' + shortDate.format(dateObject(date)) :
-            day.checks.movement ? 'Challenge complete' : 'Mark complete'}</span>
-        </label>
-        {date !== today && <button type="button" className="db-training-return" onClick={() => selectChallenge(today)}>Jump to today</button>}
-        {origin && <button className="db-training-return" type="button" onClick={returnToTrainingOrigin}>
-          Back to {origin.view === 'Calendar' ? 'Journey' : origin.view}
-        </button>}
-      </section>
-      <section className="db-training-week" aria-labelledby="movement-week">
-        <div className="db-week-heading">
-          <div><h2 id="movement-week">Weekly movement</h2>
-            <p>{shortDate.format(dateObject(week[0]))} – {shortDate.format(dateObject(week[week.length - 1]))}</p>
-          </div>
-          <div className="db-week-arrows">
-            <button type="button" aria-label="Previous week" disabled={!previousWeek}
-              onClick={() => previousWeek && chooseDate(previousWeek)}><ChevronLeft aria-hidden="true" /></button>
-            <button type="button" aria-label="Next week" disabled={!nextWeek}
-              onClick={() => nextWeek && chooseDate(nextWeek)}><ChevronRight aria-hidden="true" /></button>
-          </div>
-        </div>
-        <p className="db-week-total" aria-live="polite">{week.filter(value => records.days[value]?.checks.movement).length} of {week.length} days complete</p>
-        <ul className="db-challenge-list">{week.map(value => {
-          const activity = plan(value);
-          const completed = Boolean(records.days[value]?.checks.movement);
-          const Icon = completed ? Check : movementIcons[activity.kind];
-          return <li key={value}><button type="button" aria-current={value === date ? 'true' : undefined}
-            data-complete={completed} onClick={() => selectChallenge(value)}
-            aria-label={dateLabel(value) + ', ' + activity.title + (completed ? ', complete' : '')}>
-            <span className="db-week-icon"><Icon aria-hidden="true" /></span>
-            <time dateTime={value}>{shortDay.format(dateObject(value))} {Number(value.slice(-2))}</time>
-            <strong>{activity.title}</strong>
-            <ChevronRight className="db-week-chevron" size={14} aria-hidden="true" />
-          </button></li>;
-        })}</ul>
-      </section>
-    </>
-  );
+  const trainingLink = date <= today && <TrainingLink records={records} date={date} trigger={movementLink} open={openTraining} />;
 
   const elapsed = showAdventProgress ? dates.filter(value => value <= today) : [];
   const liftHistory = elapsed.flatMap(value => Object.entries(records.days[value]?.lifts ?? {}).flatMap(([exercise, sets]) => {
@@ -468,7 +423,7 @@ export default function Daybook() {
           <p>Cadence</p>
           <h1 ref={pageTitle} tabIndex={-1}>{heading}</h1>
           <p key={themeDate} className="db-header-date" data-date-direction={direction}>
-            <time dateTime={themeDate}>{dateLabel(themeDate)}</time>
+            <time dateTime={themeDate}>{dateLabel(themeDate)}{view === 'Training' && themeDate.slice(0,4) !== today.slice(0,4) && ', ' + themeDate.slice(0,4)}</time>
             {view === 'Today' && <span> · Day {chapter.days.indexOf(date) + 1} of {chapter.days.length}</span>}
           </p>
         </div>
@@ -493,12 +448,13 @@ export default function Daybook() {
         </section>}
         {devotionRibbon}
         {summary && !active && !seasonalError && ready && !feast && seasonPlan}
-        {tally.total > (withinAdvent ? 1 : 0) && <div className="db-practices-heading"><h2>{tally.done === tally.total ? 'All done today' : 'Daily practices'}</h2>
+        {tally.total > (withinAdvent ? 1 : 0) && <div className="db-practices-heading"><h2>{tally.done === tally.total ? 'Practices complete' : 'Daily practices'}</h2>
           <small aria-live="polite">{tally.done} of {tally.total} complete</small>
         </div>}
         {invitation && <div className="db-feast-action">{row('feast', invitation)}</div>}
         <SeasonalRoutines data={seasonal} date={today} today={today} />
         {checklist}
+        {trainingLink}
         {reflection}
         {ready && !seasonalError && (active || withinAdvent || feast) && <details className="db-plan-tools" key={chapter.days[0]}>
           <summary>{active ? 'Your ' + chapter.title + ' plan' : 'Set up ' + chapter.title + ' practices'}</summary>
@@ -524,18 +480,17 @@ export default function Daybook() {
           {invitation && <div className="db-feast-action">{row('feast', invitation, date > today ? 'Opens ' + dateLabel(date) : undefined)}</div>}
           <SeasonalRoutines data={seasonal} date={date} today={today} />
           {withinAdvent && <div className="db-calendar-day" data-date-direction={direction} key={date}>{checklist}</div>}
-          {!family && day.checks.movement && <section className="db-card">
-            <h3>Movement recorded</h3>
-            <p>{schedule.title}</p>
-            <button ref={movementLink} type="button" onClick={openTraining}>View movement challenge</button>
-          </section>}
+          {trainingLink}
           {reflection}
         </section>}
       </div>}
       {(view === 'Training' || view === 'Progress') && devotionRibbon}
-      {view === 'Training' && trainingView}
+      {view === 'Training' && <Training records={records} date={date} today={today} direction={direction}
+        editable={editable} onSelect={chooseDate} onMovement={input => check('movement', input)} onPrayer={checkPrayer}
+        returnLabel={origin?.view === 'Calendar' ? 'Journey' : origin?.view} onReturn={returnToTrainingOrigin} />}
       {view === 'Progress' && <>
         <LifetimeJourney records={records} seasonal={seasonal} today={today} onOpenDay={openRecordedDay} onOpenToday={() => navigate('Today')} />
+        <TrainingProgress records={records} date={today} open={() => navigate('Training')} />
         {showAdventProgress && <details className="db-card db-progress-tools">
           <summary>Advent 2026{liftHistory.length > 0 && ' and lift history'}</summary>
           {progressView}

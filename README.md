@@ -16,18 +16,28 @@ Every season offers another chance to grow closer to Christ. My hope is that you
 
 - **Today** gives you a place to start, a way to check off each practice and an optional private reflection. During Advent 2026, begin with one daily action or turn on the original family routine. Earlier installations with Advent entries keep their routine.
 - **Journey** follows the U.S. Roman Catholic liturgical year from Advent. Explore Christmas, Lent, Easter and Ordinary Time, including the Triduum landmark and St. Michael’s Lent, a Franciscan devotion within Ordinary Time. Begin a season with its suggested commitments or edit one for the rest of that season. Earlier check-ins keep their wording.
-- **Training** offers a movement challenge for the day, with a weekly view and one check to record completion.
+- **Training** pairs movement with a prayer for the season. Tap **Ideas** for a gentler option and an intention to carry with you, or **Pray now** to open an illustrated prayer. Check either one on its own. The week shows movement and prayer together.
 - **Progress** lets you revisit recorded days, review season history, create personal practices and check offline readiness under **This device**.
 
 ## Visit the celebrations
 
 Open **Today → Demos** at any time. Follow the Magi to Bethlehem or step into the Easter garden and walk to Emmaus. Tap the artwork for stars or petals. The bell button turns on musical chimes just for that visit. Each story ends with a choice and a prayer. Finishing a demo leaves the date, practices and check-ins unchanged.
 
-For direct links to Christmas, Easter or Journey in the web edition, append `#demo/christmas`, `#demo/easter` or `#journey` to the app’s root address.
+For direct links to Christmas, Easter, Journey or Training in the web edition, append `#demo/christmas`, `#demo/easter`, `#journey` or `#training` to the app’s root address.
 
 During the actual season, enter the story from the large card in Today. Choose **Add to Today** to keep one practice for that day. A different invitation appears daily through the Baptism of the Lord at Christmas and Pentecost at Easter. Plans open seven days before each stop. Check-ins open on the day itself, at midnight Eastern.
 
+## Move and pray
+
+Open Training from Today or from a day in Journey. Sunday leaves room for rest. The other days rotate through pickup basketball, strength, a walk or run outside and an incline walk. A gentler option counts toward the same check. The Advent family movement check stays in sync.
+
+The 72 short prayers follow weekly rhythms that change with the Church year. Holy Week and major feasts have their own prayers. Each reference points to a passage for reflection. The prayers are original meditations inspired by Scripture. **Amen · Mark complete** records your prayer. You can also pray on your own and tap **I prayed**. Close the guide at any point without saving. Tap a checked item to undo it.
+
+Training stays separate from any seasonal commitments you choose in Journey. Progress counts days with movement, prayer and both. A day with both counts once in your recent journey and contributes two check-ins. The daily prayer never marks an Advent action, feast invitation or personal commitment for you.
+
 Cadence keeps this information in the current app or browser on this device. Clearing website data or deleting the app can erase it. Using a different address or browser opens a separate copy. The health journal’s backup only covers that journal.
+
+[Illustrations and production notes](docs/ILLUSTRATIONS.md)
 
 ## Run Cadence
 

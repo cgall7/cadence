@@ -3,10 +3,11 @@ import { easternDate, isCivilDate } from './civil-date.ts';
 import { backupSchema, dates, emptyBackup, emptyDay, familyChangeDate, storageKey, type Day, type DaybookRecords } from './daybook.ts';
 
 const movementPrefix = 'cadence.movement.v1.';
+const prayerPrefix = 'cadence.prayer.v1.';
 const feastPrefix = 'cadence.feast.v1.';
 const reflectionPrefix = 'cadence.reflection.v1.';
 const familyKey = 'cadence.advent.family.2026';
-const prefixes = [movementPrefix, feastPrefix, reflectionPrefix];
+const prefixes = [movementPrefix, prayerPrefix, feastPrefix, reflectionPrefix];
 
 function readAdvent(storage: Storage) {
   const raw = storage.getItem(storageKey);
@@ -41,14 +42,20 @@ export function affectsDaybook(key: string | null) {
 export function readDaybook(storage: Storage): DaybookRecords {
   const days = { ...readAdvent(storage).days };
   const familyDays = readFamilyDays(storage, days);
+  const prayers: Record<string, true> = {};
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
     if (!key) continue;
     const prefix = prefixes.find(candidate => key.startsWith(candidate));
     if (!prefix) continue;
     const date = key.slice(prefix.length);
-    if (!isCivilDate(date) || dates.includes(date)) continue;
+    if (!isCivilDate(date)) continue;
     const value = storage.getItem(key);
+    if (prefix === prayerPrefix) {
+      if (value === '1') prayers[date] = true;
+      continue;
+    }
+    if (dates.includes(date)) continue;
     const day = days[date] ?? emptyDay;
     if (prefix === reflectionPrefix) {
       if (value) days[date] = { ...day, note: value };
@@ -57,7 +64,16 @@ export function readDaybook(storage: Storage): DaybookRecords {
       days[date] = { ...day, checks: { ...day.checks, [id]: true } };
     }
   }
-  return { days, familyDays };
+  return { days, familyDays, prayers };
+}
+
+// Each date is its own atomic write. Saving a prayer must never create an
+// Advent entry, change the family routine or overwrite a note in another tab.
+export function changePrayer(storage: Storage, date: string, checked: boolean) {
+  if (!isCivilDate(date)) throw new Error('Choose a valid day.');
+  if (date > easternDate()) throw new Error('This day has not opened.');
+  if (checked) storage.setItem(prayerPrefix + date, '1');
+  else storage.removeItem(prayerPrefix + date);
 }
 
 export async function changeDay(

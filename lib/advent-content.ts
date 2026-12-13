@@ -119,48 +119,92 @@ type MovementChallenge = {
   kind: 'rest' | 'game' | 'strength' | 'outdoors' | 'incline';
   detail: string;
   exercises: string[];
+  // Both suggestions are optional ways to approach this one activity.
+  guide: { art: string; alt: string; option: string; intention: string };
 };
 
 export const training: MovementChallenge[] = [
   {
     title: 'Rest day',
     kind: 'rest',
+    guide: {
+      art: 'training-sabbath',
+      alt: 'A bench looks out over a lake toward a chapel in the mountains.',
+      option: 'Let yourself rest. If a walk sounds good, invite someone along. Sitting together outside counts, too.',
+      intention: 'Take a quiet moment to pray for someone who rarely gets a day off.',
+    },
     detail: 'Take the day to rest. A gentle walk with your family is optional.',
     exercises: [],
   },
   {
     title: 'Pickup basketball',
     kind: 'game',
+    guide: {
+      art: 'training-pickup',
+      alt: 'An orange basketball rests on a lakeside court at sunset.',
+      option: 'No game today? Shoot around, play catch or take a movement break that works for you.',
+      intention: 'Before you play, think of someone who tends to be picked last. Find a way to include them.',
+    },
     detail: 'Meet up for a game. If plans change, get outside and move for a while.',
     exercises: [],
   },
   {
     title: 'Lift weights',
     kind: 'strength',
+    guide: {
+      art: 'training-strength',
+      alt: 'Sunlight falls across a pair of dumbbells beside a mountain window.',
+      option: 'Use the equipment you have, try a familiar bodyweight movement or choose a gentle seated alternative.',
+      intention: 'As you pause between movements, pray for someone who could use a little strength today.',
+    },
     detail: 'Choose a few upper-body movements you enjoy and work at your own pace.',
     exercises: ['Bench press', 'row', 'lat pulldown'],
   },
   {
     title: 'Lower-body strength',
     kind: 'strength',
+    guide: {
+      art: 'training-steps',
+      alt: 'Sunlit steps lead through flowers to a blue-domed church above the sea.',
+      option: 'If it feels good, take the stairs on an ordinary errand. A few gentle seated leg movements count, too.',
+      intention: 'Think of someone taking a hard first step. Send them a word of encouragement today.',
+    },
     detail: 'Give your legs some attention with weights or bodyweight movements.',
     exercises: ['Squat', 'Romanian deadlift', 'calf raises'],
   },
   {
     title: 'Walk or run outside',
     kind: 'outdoors',
+    guide: {
+      art: 'training-trail',
+      alt: 'A footbridge crosses a stream on a sunlit forest trail.',
+      option: 'Find a route you enjoy. Walk, roll or run at your own pace. An indoor route works just as well.',
+      intention: 'Let the first beautiful thing you notice be the beginning of a prayer of thanks.',
+    },
     detail: 'Take an easy route outdoors. Walk, jog, or mix the two as you feel like it.',
     exercises: [],
   },
   {
     title: 'Lift weights',
     kind: 'strength',
+    guide: {
+      art: 'training-iron',
+      alt: 'Two kettlebells sit by an arched window overlooking a riverside town at sunset.',
+      option: 'Choose one familiar movement. Try it without weights or take a shorter session if that suits you today.',
+      intention: 'Pause between movements to thank God for someone who helped carry you through this week.',
+    },
     detail: 'Spend a little time with the weights. Pick the movements that feel right today.',
     exercises: ['Overhead press', 'incline dumbbell press', 'row'],
   },
   {
     title: 'Incline walk',
     kind: 'incline',
+    guide: {
+      art: 'training-summit',
+      alt: 'A winding path climbs above the clouds to a cross on a summit.',
+      option: 'Choose a slope that feels comfortable. A level route or gentle seated movement is welcome, too.',
+      intention: 'Bring to mind someone facing a hard climb of their own. Offer this time for them.',
+    },
     detail: 'Find a hill or set a comfortable incline on a treadmill and settle into your walk.',
     // This day previously accepted sets. Keep the names for validating existing backups.
     exercises: ['Leg press', 'split squat', 'hamstring curl'],

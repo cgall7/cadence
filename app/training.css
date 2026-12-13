@@ -1,0 +1,254 @@
+/* The two invitations share an edge-lit picture frame and a single check each. */
+.db-shell[data-view=training] .db-header {
+  min-height: clamp(175px, 48vw, 258px);
+  padding-bottom: 2.3rem;
+}
+.db-shell[data-view=training] .db-header-copy { width: 82%; text-shadow: 0 1px 5px #131622; }
+.db-shell[data-view=training] .db-ribbon { margin: .5rem 0 .9rem; }
+.training-pair {
+  position: relative; display: grid; gap: .83rem; container: practices / inline-size;
+}
+.db-header + .training-pair { margin-top: -1.15rem; }
+.training-card {
+  --surface: #232722; --light: #ffdaa5; --edge: #62543d;
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: clamp(1rem, 4.8cqw, 1.55rem);
+  border: 1px solid var(--edge); border-radius: 23px;
+  background: var(--surface); box-shadow: inset 0 1px #fff6e608, 0 9px 24px #0002;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.training-card[data-track=spiritual] { --surface: #262238; --light: #e5c9ff; --edge: #57466e; }
+.training-card[data-done=true] { border-color: #8edab17a; }
+.training-art { position: absolute; inset: 0 0 0 auto; width: 56%; z-index: -1; overflow: hidden; }
+.training-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
+.training-card[data-track=spiritual] .training-art img { object-position: 50% center; }
+/* Keep the landmark or face in view when the card changes shape. */
+.training-card .training-art:is([data-art=training-summit], [data-art=training-steps]) img { object-position: 74% top; }
+.training-card .training-art:is([data-art=oratory], [data-art=pentecost]) img { object-position: 50% top; }
+.training-card .training-art[data-art=training-pickup] img { object-position: 80% 68%; }
+.training-card .training-art[data-art=training-strength] img { object-position: 58% 70%; }
+.training-card .training-art:is([data-art=galilee], [data-art=shepherd]) img { object-position: 51% 14%; }
+.training-card .training-art:is([data-art=annunciation], [data-art=visitation], [data-art=at-the-door]) img { object-position: 50% 27%; }
+.training-card .training-art[data-art=nativity] img { object-position: 50% 43%; }
+.training-card .training-art:is([data-art=calvary], [data-art=advent-road], [data-art=lavender]) img,
+.prayer-image:is([data-art=calvary], [data-art=advent-road], [data-art=lavender]) img { object-position: 85% center; }
+.training-card .training-art[data-art=scene-lent] img,
+.prayer-image[data-art=scene-lent] img { object-position: 68% center; }
+.training-art::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--surface), color-mix(in srgb, var(--surface) 76%, transparent) 23%, transparent 56%),
+    linear-gradient(0deg, var(--surface), transparent 34%);
+}
+.training-copy { width: 58%; }
+.training-kicker { display: flex; align-items: center; gap: .45rem; font: 650 .72rem/1.35 system-ui,sans-serif;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--light); }
+.training-kicker svg { width: 1rem; height: 1rem; stroke-width: 1.9; }
+.db-shell .training-card h2 {
+  color: #fff7e9; font: 400 clamp(1.62rem,7.6cqw,2.1rem)/1.08 Georgia,serif;
+  letter-spacing: -.035em; margin-block: .5rem; text-wrap: balance;
+  text-shadow: 0 1px 5px #14121a66;
+}
+.db-shell .training-card h2:focus { outline: none; }
+.training-copy > p:last-child {
+  font-size: .94rem; color: #f6eff3; line-height: 1.4; text-wrap: pretty;
+  text-shadow: 0 1px 3px var(--surface), 0 1px 8px var(--surface);
+}
+.training-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
+.training-actions > :is(label,button) {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+  font-size: .9rem; font-weight: 630; line-height: 1.25; padding: .6rem .9rem;
+  border-radius: 2rem; cursor: pointer;
+}
+.training-actions :is(.db-challenge-check,.pray-now) { box-shadow: inset 0 1px 0 #ffffff73, 0 2px 8px #0001; }
+.training-actions .db-challenge-check:has(input:enabled:not(:checked)), .training-actions .pray-now {
+  background: var(--light); color: #231e2b;
+}
+.training-actions .db-row input[type=checkbox] { margin: 0; width: 1.25rem; height: 1.25rem; }
+.training-actions .movement-ideas {
+  font-weight: 550; color: #fff1d6; border: 1px solid #ffefc95c; background: #191d1ecf;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.training-actions .prayer-check {
+  color: #fff5ed; border: 1px solid #ffffff40; background: #231e33e8;
+}
+.training-actions .prayer-check input[type=checkbox] { border-color: #e4cdf4; }
+.training-actions .prayer-check input[type=checkbox]:checked { background: #bfe6cc; border-color: #bfe6cc; }
+.training-actions .prayer-check:has(input:checked) { background: #213232; border-color: #6b9d85; color: #c3f6d8; }
+.training-actions .prayer-check:has(input:disabled) { cursor: default; }
+.training-actions .prayer-check:has(input:focus-visible) { outline: 3px solid #f7e8ff; outline-offset: 3px; }
+.training-actions .prayer-check input:focus-visible { outline: none; }
+.training-actions .prayer-check:has(input:enabled):active { filter: brightness(.9); }
+.training-blessing:empty { display: none; }
+.training-blessing p {
+  display: flex; align-items: center; justify-content: center; gap: .48rem;
+  color: #ffe2ad; text-align: center; font: 500 1rem/1.4 Georgia,serif;
+}
+.training-blessing p::before, .training-blessing p::after { content: ''; height: 1px; flex: 1; background: #edcc9866; }
+.training-links { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: .3rem; }
+.training-links button { display: flex; align-items: center; gap: .45rem; font-size: .9rem; color: #ffdaac; }
+.training-week { margin-block: 1.5rem; container: weekly-plan / inline-size; }
+.db-shell .training-week h2 { font: 400 1.55rem/1.1 Georgia,serif; letter-spacing: -.025em; }
+.training-week .db-week-heading { flex-wrap: wrap; gap: .4rem; margin-bottom: .4rem; }
+.training-week .db-week-arrows { gap: .45rem; }
+.training-week-total { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-bottom: .75rem;
+  color: #ffdaab; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.training-week-total span + span { color: #e0c7fa; }
+.training-week ul { list-style: none; padding: 0; display: grid; gap: 2px; }
+.training-week li button {
+  width: 100%; display: grid; grid-template-columns: 2.65rem minmax(0, 1fr) auto .9rem;
+  align-items: center; gap: .7rem; padding: .76rem .6rem .76rem .2rem; text-align: left;
+  color: #f5f0e7; border-bottom: 1px solid #293437; font-size: .95rem; font-weight: 540; line-height: 1.25;
+}
+.training-week [aria-current=true] {
+  background: #202b2c; border-radius: 15px; border-color: transparent; box-shadow: inset 2px 0 #f9cc96;
+}
+.training-week li time {
+  font-size: .72rem; color: #c6cccc; text-align: center; font-variant-numeric: tabular-nums;
+}
+.training-week li time strong { display: block; font-size: 1rem; font-weight: 590; color: #f9eddf; }
+.training-week li small, .training-link small {
+  display: block; font-size: .86rem; line-height: 1.35; margin-top: .2rem; font-weight: 400; color: #ccc3da;
+}
+.training-marks { display: inline-flex; gap: 4px; }
+.training-marks span {
+  --light: #ffdaa7; display: grid; place-items: center; border-radius: 50%; width: 1.7rem; height: 1.7rem;
+  color: var(--light); background: #3c3326;
+}
+.training-marks span + span { --light: #dfc4ff; background: #362d47; }
+.training-marks svg { width: .96rem; height: .96rem; }
+.training-marks [data-done=true] { background: var(--light); color: #1d2430; }
+.training-marks [data-done=true] svg { stroke-width: 2.8; }
+.training-link {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto;
+  align-items: center; text-align: left; gap: .9rem; padding: 1rem 0; color: #f6ebdf;
+  border-bottom: 1px solid var(--rule);
+}
+.training-link strong { font-size: 1.03rem; font-weight: 580; }
+.db-shell .training-link small { color: #c4cbd1; }
+.training-progress { margin: .75rem 0; border-bottom: 1px solid var(--rule); padding-bottom: .4rem; }
+.training-progress h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .65rem; }
+.training-progress h2 small { font: 400 .83rem/1.2 system-ui,sans-serif; letter-spacing: normal; }
+.training-progress dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,5.4rem),1fr)); gap: .65rem; margin: .9rem 0 .35rem; }
+.training-progress dt { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .83rem; color: #ffdaa7; }
+.training-progress div:nth-child(2) dt { color: #dfc4ff; }
+.training-progress div:nth-child(3) dt { color: #bce6d7; }
+.training-progress dd { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.training-progress dd small { font-size: .85rem; }
+
+html:has(.prayer-visit[open]) { overflow: hidden; }
+.prayer-visit {
+  width: min(100vw, 28rem); max-width: none; max-height: 100dvh; inset: 0;
+  overscroll-behavior: contain; border: none; padding: 0; margin: auto; border-radius: 24px;
+  color: #fff2dd; background: #1b172a; color-scheme: dark; scrollbar-width: none;
+}
+.prayer-visit::backdrop { background: #080917dc; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.prayer-visit.movement-visit { background: #171f20; }
+.movement-visit .prayer-image::after { background: linear-gradient(transparent,#171f20); }
+.movement-visit .prayer-reference { color: #ffd79e; }
+.movement-visit .prayer-invitation { color: #d2dfd8; }
+.prayer-visit section { display: flow-root; }
+.db-shell .prayer-close {
+  display: grid; place-items: center; position: sticky; float: right;
+  top: max(.9rem, env(safe-area-inset-top)); margin: max(.9rem, env(safe-area-inset-top)) .9rem 0 0;
+  z-index: 2; width: 44px; min-height: 44px; color: #fff3de; border-radius: 50%;
+  background: #141029d9; border: 1px solid #ffffff67;
+}
+.prayer-image { width: 100%; position: relative; aspect-ratio: 1; background: #1b172a; }
+.prayer-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.prayer-image::after { content: ''; position: absolute; inset: 76% 0 0; background: linear-gradient(transparent,#1b172a); }
+.prayer-image span { position: absolute; width: 24%; aspect-ratio: 1; left: 38%; top: 34%; border-radius: 50%;
+  background: radial-gradient(#ffeb988f, #ffae4c3a 30%, transparent 70%); mix-blend-mode: screen; }
+.prayer-page { position: relative; text-align: center; padding: 0 1.5rem max(1.65rem,env(safe-area-inset-bottom)); }
+.prayer-reference { color: #e9ccff; font-size: .78rem; letter-spacing: .04em; font-weight: 610; }
+.db-shell .prayer-visit h2 {
+  font: 400 clamp(1.9rem,8vw,2.5rem)/1.14 Georgia,serif; text-wrap: balance;
+  letter-spacing: -.03em; margin-block: .5rem .7rem; color: #ffefcf;
+}
+.prayer-invitation { color: #d8d0e2; font-size: 1rem; line-height: 1.4; text-wrap: pretty; }
+.prayer-words { font: 400 1.27rem/1.43 Georgia,serif; text-wrap: pretty; margin: 1rem auto 1.45rem; }
+.prayer-words::before { display: block; content: ''; margin: 0 auto 1rem; height: 1px; width: 2rem; background: #fcd0889c; }
+.prayer-page [role=alert] { margin: .6rem 0; color: #ffdaa8; }
+.prayer-page .prayer-amen {
+  display: inline-flex; align-items: center; justify-content: center; gap: .65rem;
+  border-radius: 2rem; min-height: 49px; background: #ffe0aa; color: #231b30;
+  font-weight: 640; line-height: 1.25; padding: .75rem 1.35rem;
+}
+@media (max-width: 470px) {
+  .prayer-visit { border-radius: 0; }
+}
+@media (max-width: 375px) {
+  .training-week li button { gap: .45rem; padding-inline: 0; }
+}
+@container practices (min-width: 31rem) {
+  .training-card { min-height: 14.2rem; }
+  .training-art { width: 49%; }
+  .training-copy { width: 61%; }
+  .training-copy > p:last-child { font-size: 1rem; }
+}
+@container practices (max-width: 19.7rem) {
+  .training-card { padding-inline: .85rem; }
+  .training-actions { gap: .45rem; }
+  .training-actions > :is(label,button) { padding-inline: .72rem; font-size: .86rem; }
+  .training-art { width: 52%; }
+  .training-copy { width: 60%; }
+}
+@container practices (max-width: 17rem) {
+  .training-art { position: relative; width: calc(100% + 1.7rem); aspect-ratio: 1.95; margin: -1rem -.85rem .65rem; }
+  .training-art::after { background: linear-gradient(transparent 60%,var(--surface)); }
+  .training-copy { width: auto; }
+}
+@container weekly-plan (max-width: 17rem) {
+  .training-week li button {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "date marks arrow" "text text text";
+    padding: .6rem;
+  }
+  .training-week li time { grid-area: date; text-align: left; font-size: .85rem; }
+  .training-week li time strong { display: inline; margin-left: .24rem; }
+  .training-week li button > span:nth-child(2) { grid-area: text; }
+  .training-week .training-marks { grid-area: marks; }
+  .training-week li button > svg { grid-area: arrow; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .training-pair[data-date-direction] { animation: db-date-enter .23s ease-out; }
+  .training-blessing p { animation: blessing-arrive .45s ease-out; }
+  .prayer-visit[open] { animation: blessing-arrive .35s ease-out; }
+  .prayer-image span { animation: candlelight 1.5s ease-in-out 3; }
+  .training-card[data-done=true] .training-glints i {
+    position: absolute; z-index: 1; top: 43%; left: 50%; width: .96rem; aspect-ratio: 1; opacity: 0;
+    background: #fff4bd; filter: drop-shadow(0 0 3px #ffc075);
+    clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+    animation: training-glint 1.1s ease-out both;
+  }
+  .training-card[data-done=true] i:nth-child(2) { left: 72%; top: 31%; animation-delay: .18s; }
+  .training-card[data-done=true] i:nth-child(3) { left: 37%; top: 23%; animation-delay: .36s; }
+  .training-card[data-done=true] i:nth-child(4) { left: 79%; top: 68%; animation-delay: .06s; }
+  .training-card[data-done=true] i:nth-child(5) { left: 64%; top: 56%; animation-delay: .3s; }
+}
+@keyframes training-glint {
+  0% { transform: translateY(1rem) scale(.15); }
+  35% { opacity: 1; transform: translateY(-.25rem) scale(1.3); }
+  100% { transform: translateY(-2rem) scale(.3); opacity: 0; }
+}
+@keyframes candlelight { 40% { transform: scale(1.5); opacity: .74; } 67% { transform: scale(1.1); } }
+@keyframes blessing-arrive { from { opacity: .25; translate: 0 .45rem; } }
+
+@media (forced-colors: active) {
+  .training-art, .training-glints { display: none; }
+  .training-copy { width: auto; }
+  .training-week button[aria-current=true], .training-marks span, .training-actions :is(label,button) { border: 1px solid Highlight; }
+}
+
+/* Preserve whole words and dates at large Dynamic Type sizes. */
+.db-shell:is([data-view=training],[data-view=progress]) .db-header { container: mountain / inline-size; }
+@container mountain (max-width: 15rem) {
+  .db-shell:is([data-view=training],[data-view=progress]) .db-header-copy { width: 100%; }
+  .db-shell:is([data-view=training],[data-view=progress]) .db-header .db-header-copy h1 { font-size: min(2.35rem, 24cqw); }
+}
+@container weekly-plan (max-width: 12rem) {
+  .training-week li time { white-space: nowrap; }
+  .training-week .training-marks span { width: 1.17rem; height: 1.17rem; }
+  .training-week .training-marks svg { width: .76rem; height: .76rem; }
+  .training-week li button { gap: .36rem; }
+  .training-week li button > svg { display: none; }
+}
