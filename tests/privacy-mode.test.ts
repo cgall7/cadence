@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { POST as mcp } from "../app/mcp/route.ts";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { GET as oldStateRead, PUT as oldStateWrite } from "../app/api/state/route.ts";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { GET as integrationStatus, POST as issueCredential } from "../app/api/integration/route.ts";
 
+type RpcReply = {
+  result: {
+    tools: Array<{ name: string; annotations: { readOnlyHint: boolean } }>;
+    content: Array<{ text: string }>;
+    isError: boolean;
+    protocolVersion: string;
+    serverInfo: { version: string };
+    supportedVersions: string[];
+  };
+  error: { code: number };
+};
 const origin = "https://form.example";
 const headers = { "content-type": "application/json" };
 async function rpc(method: string, params?: Record<string, unknown>, extraHeaders = {}) {
@@ -14,14 +22,14 @@ async function rpc(method: string, params?: Record<string, unknown>, extraHeader
     method: "POST", headers: { ...headers, ...extraHeaders },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }),
   }));
-  return { response, body: await response.json() as any };
+  return { response, body: await response.json() as RpcReply };
 }
 
 test("legacy state reads and writes are closed without touching a database", async () => {
   for (const operation of [oldStateRead, oldStateWrite]) {
     const response = await operation();
     assert.equal(response.status, 410);
-    const body = await response.json() as any;
+    const body = await response.json() as { remoteAccess: boolean; code: string };
     assert.equal(body.remoteAccess, false);
     assert.equal(body.code, "LOCAL_JOURNAL_REQUIRED");
     assert.equal(response.headers.get("cache-control"), "private, no-store");
@@ -37,7 +45,7 @@ test("integration status never advertises an active remote connection", async ()
 test("new integration credentials cannot be issued", async () => {
   const response = await issueCredential();
   assert.equal(response.status, 410);
-  const body = await response.json() as any;
+  const body = await response.json() as { remoteAccess: boolean; code: string };
   assert.equal(body.remoteAccess, false);
   assert.equal(Object.hasOwn(body, "token"), false);
 });
@@ -45,7 +53,7 @@ test("new integration credentials cannot be issued", async () => {
 test("MCP discovery advertises connection information only", async () => {
   const { response, body } = await rpc("tools/list");
   assert.equal(response.status, 200);
-  assert.deepEqual(body.result.tools.map((tool: any) => tool.name), ["get_connection_info"]);
+  assert.deepEqual(body.result.tools.map(tool => tool.name), ["get_connection_info"]);
   assert.equal(body.result.tools[0].annotations.readOnlyHint, true);
 });
 
@@ -96,7 +104,7 @@ test("oversized and malformed MCP inputs fail without echoing input", async () =
   for (const body of ["{", "x".repeat(20_000)]) {
     const response = await mcp(new Request(`${origin}/mcp`, { method: "POST", headers, body }));
     assert.equal(response.status, 400);
-    assert.equal((await response.json() as any).error.code, -32700);
+    assert.equal((await response.json() as RpcReply).error.code, -32700);
   }
 });
 

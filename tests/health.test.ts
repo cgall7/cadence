@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-// @ts-ignore Node's built-in TypeScript runner requires the explicit extension.
 import { assertSameOrigin, dateSchema, generateIntegrationToken, hashIntegrationToken, HealthError, healthStateSchema, integrationScopeAllows, integrationTokenIsActive, MAX_BODY_BYTES, mutateWithRetry, parseIntegrationBearer, readBoundedJson, readHealthState, resolveIntegrationIdentity, saveHealthState, summarizeDay, type HealthState } from "../lib/health.ts";
 
 function freshState(): HealthState {

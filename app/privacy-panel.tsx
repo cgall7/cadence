@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {Check,Copy,Download,FileKey2,HardDrive,Lock,RefreshCw,Share2,ShieldCheck,Smartphone,Upload,WifiOff} from 'lucide-react';
 import type {HealthState} from '../lib/form-data';
 import {dateKey,parseDay,totals,isCalendarDate,MIN_CALENDAR_DATE,MAX_CALENDAR_DATE} from '../lib/form-data';
@@ -32,15 +32,17 @@ export function PrivacyPanel({data,personal,recovery,status,busy,onRestore,notif
  const [legacy,setLegacy]=useState<{state:HealthState|null;version:number}|null>(null),[importReceipt,setImportReceipt]=useState<{fingerprint:string;version:number}|null>(null),[deletePhrase,setDeletePhrase]=useState(''),[deleted,setDeleted]=useState(false);
  const mounted=useRef(true),pending=useRef(false),operationId=useRef(0);
  const latest=useRef({data,busy,section,file,pass,confirmPass,restorePass,onWorkingChange});
- latest.current={data,busy,section,file,pass,confirmPass,restorePass,onWorkingChange};
+ useLayoutEffect(()=>{latest.current={data,busy,section,file,pass,confirmPass,restorePass,onWorkingChange}});
  const dataFingerprint=useMemo(()=>JSON.stringify(data),[data]);
  const imported=importReceipt!==null&&importReceipt.fingerprint===dataFingerprint;
  const changedImportMessage='Your local journal changed since import. The server copy was not deleted. Back up your current journal and import the previous copy again before removing it.';
- useEffect(()=>{setReplace(false)},[data]);
+ // Consent applies only to the exact snapshot displayed when the user gave it.
+ const [previewData,setPreviewData]=useState(data);
+ if(previewData!==data){setPreviewData(data);setReplace(false)}
  useEffect(()=>{storageDetails().then(setStorage).catch(()=>{});getLastBackupAt().then(setLastBackup).catch(()=>{})},[]);
- useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;operationId.current++;pending.current=false;latest.current.onWorkingChange?.(false)}},[]);
+ useEffect(()=>{mounted.current=true;operationId.current++;return()=>{mounted.current=false;pending.current=false;latest.current.onWorkingChange?.(false)}},[]);
  useEffect(()=>{onWorkingChange?.(working)},[working,onWorkingChange]);
- useEffect(()=>{if(importReceipt&&!imported&&!working&&!busy&&!deleted){setImportReceipt(null);setDeletePhrase('');setReplace(false);setError(changedImportMessage)}},[importReceipt,imported,working,busy,deleted]);
+ if(importReceipt&&!imported&&!working&&!busy&&!deleted){setImportReceipt(null);setDeletePhrase('');setReplace(false);setError(changedImportMessage)}
  async function runOperation(work:(isCurrent:()=>boolean)=>Promise<void>){
   if(latest.current.busy||pending.current)return;
   pending.current=true;const id=++operationId.current;setWorking(true);setError('');

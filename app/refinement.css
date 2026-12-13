@@ -139,3 +139,17 @@ dialog.modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
 
 /* Cadence wordmark scales to fit the existing navigation. */
 .brand{font-size:28px;letter-spacing:-1.25px;padding-left:5px;padding-right:0;gap:0}.brand-mark{flex-shrink:0;margin-right:9px}.cadence-mobile-wordmark{display:inline-flex;align-items:center;gap:8px;font-size:27px;letter-spacing:-1px}.app-loading>strong{font-size:36px}.nav-caption{letter-spacing:1.15px}
+
+/* Maintain legible secondary text against the journal's tinted cards. */
+.app-shell :is(.eyebrow, .page-heading p, .date-title > span, .card-chip, .macro-note > span,
+  .food-energy > span, .stat-value > span, .stat-value > small, .trend-badge, .footer-brand,
+  .meal-right > span, .empty-meal, .diary-calories > span, .tip-card p, .big-stat > span,
+  .movement-option > span, .chart-legend, .chart-legend > span, .goals-hero p, .habit > span:nth-child(2)),
+.app-shell .mobile-nav button:not(.active), .app-shell .week-days button:not(.active):not([aria-current=date]) {
+  color: #52684a;
+}
+.app-shell .water-body :is(.stat-value > span, p) { color: #426879; }
+.app-shell .workout-row .workout-energy, .app-shell .movement-option.card:nth-child(2) h3 { color: #80562d; }
+.app-shell .movement-option.card:nth-child(3) h3 { color: #6b5679; }
+.app-shell :is(.eyebrow, .date-title > span, .mobile-nav button span) { font-size: .7rem; }
+.app-shell .segmented button:not(.active) { color: #52684a; }

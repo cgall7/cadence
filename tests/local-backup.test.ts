@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { HealthState } from "../lib/form-data";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { BACKUP_ITERATIONS, decryptBackup, encryptBackup, MAX_BACKUP_FILE_BYTES } from "../lib/backup.ts";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { parseJournalState } from "../lib/journal-schema.ts";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { loadLocalJournal, LocalStorageError, saveLocalJournal } from "../lib/local-journal.ts";
 
 const passphrase = "test-only correct horse battery";

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type { HealthState } from "./form-data";
-// @ts-ignore Explicit extensions also support Node's built-in TypeScript test runner.
 import { isCalendarDate, weightLimit } from "./form-data.ts";
 
 export const MAX_JOURNAL_BYTES = 20 * 1024 * 1024;

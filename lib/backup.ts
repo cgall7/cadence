@@ -1,5 +1,4 @@
 import type { HealthState } from "./form-data";
-// @ts-ignore Explicit extensions also support Node's built-in TypeScript test runner.
 import { MAX_JOURNAL_BYTES, parseJournalState } from "./journal-schema.ts";
 
 export const BACKUP_EXTENSION = ".formbackup";

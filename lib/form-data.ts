@@ -29,7 +29,7 @@ export function compareEntriesChronologically(a:Entry,b:Entry):number {
 export const defaults:Profile={name:'You',calorieGoal:2100,proteinGoal:130,carbGoal:250,fatGoal:70,waterGoal:2.5,activityGoal:45,weightGoal:155,unit:'lb'};
 export function emptyState(profile=defaults):HealthState{return {schemaVersion:1,profile:{...profile},entries:[],habits:[{id:'h1',title:'Take a mindful moment',dates:[]},{id:'h2',title:'Get outside',dates:[]}]}}
 export function demoState():HealthState{
- const today=dateKey();let entries:Entry[]=[];const add=(e:Omit<Entry,'id'|'createdAt'>)=>entries.push({...e,id:'demo-'+entries.length,createdAt:e.date+'T12:00:00.000Z'});
+ const today=dateKey();const entries:Entry[]=[];const add=(e:Omit<Entry,'id'|'createdAt'>)=>entries.push({...e,id:'demo-'+entries.length,createdAt:e.date+'T12:00:00.000Z'});
  for(let i=27;i>=0;i--){const date=shiftDay(today,-i);if(i>0){add({date,type:'food',name:'Daily meals',calories:1730+(i*83%430),protein:95+(i*7%40),carbs:180+(i*11%60),fat:50+(i*3%20),meal:'Lunch'});add({date,type:'exercise',name:i%2?'Morning walk':'Strength session',duration:30+(i*7%30),calories:180+(i*19%200)});add({date,type:'water',name:'Water',amount:1.75+(i%4)*.25})}if(i%3===0)add({date,type:'weight',name:'Weight check-in',amount:Math.round((164.2+i*.11+Math.sin(i)*.23)*10)/10})}
  add({date:today,type:'food',name:'Avocado toast & eggs',meal:'Breakfast',calories:420,protein:22,carbs:38,fat:20});
  add({date:today,type:'food',name:'Salmon nourish bowl',meal:'Lunch',calories:640,protein:42,carbs:68,fat:22});

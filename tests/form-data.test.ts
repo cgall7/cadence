@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Entry, HealthState } from "../lib/form-data";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { compareEntriesChronologically, convertWeight, dateKey, emptyState, indexJournalEntries, isCalendarDate, MAX_CALENDAR_DATE, MIN_CALENDAR_DATE, parseDay, shiftDay, totals, totalsForDay, weightLimit } from "../lib/form-data.ts";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import { parseJournalState } from "../lib/journal-schema.ts";
 
 const day = "2026-10-30";

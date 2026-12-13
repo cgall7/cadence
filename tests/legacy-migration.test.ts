@@ -7,7 +7,6 @@ import ts from "typescript";
 import * as zod from "zod";
 import * as orm from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-// @ts-ignore Node's built-in TypeScript runner requires explicit extensions.
 import * as schema from "../db/schema.ts";
 
 const origin = "https://form.example";
@@ -17,8 +16,8 @@ const panelSource = await readFile(new URL("../app/privacy-panel.tsx", import.me
 
 // Match the PWA tests' loader: execute current production source with a closed
 // import map. No Cloudflare environment, network service, or real account loads.
-function evaluate(source: string, imports: Record<string, unknown>, globals: Record<string, unknown> = {}) {
-  const exports: Record<string, any> = {};
+function evaluate<T = Record<string, unknown>>(source: string, imports: Record<string, unknown>, globals: Record<string, unknown> = {}) {
+  const exports: Record<string, unknown> = {};
   const context = vm.createContext({
     exports,
     require(name: string) {
@@ -32,7 +31,7 @@ function evaluate(source: string, imports: Record<string, unknown>, globals: Rec
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
   }).outputText;
   vm.runInContext(code, context);
-  return exports;
+  return exports as T;
 }
 
 function journal(name = "Synthetic owner") {
@@ -91,12 +90,12 @@ function fixture() {
   };
   // Only the transport is mocked. Real Drizzle compiles and executes the
   // route's WHERE/version/NOT EXISTS conditions against synthetic SQLite rows.
-  const db = drizzle(client as any, { schema });
+  const db = drizzle(client as unknown as D1Database, { schema });
   const dbModule = { getDb: () => { dbAccesses++; return db; } };
   const health = evaluate(healthSource, {
     zod, "../db/index": dbModule, "../db/schema": schema, "drizzle-orm": orm,
   });
-  const route = evaluate(routeSource, {
+  const route = evaluate<{ POST(request: Request): Promise<Response>; GET(): Promise<Response> }>(routeSource, {
     zod, "../../chatgpt-auth": { getChatGPTUser: async () => identity },
     "../../../lib/health": health, "../../../db/index": dbModule,
     "../../../db/schema": schema, "drizzle-orm": orm,
@@ -116,7 +115,7 @@ function fixture() {
         body: typeof body === "string" ? body : JSON.stringify(body),
       });
       const response: Response = await route.POST(request);
-      return { response, body: await response.json() as any };
+      return { response, body: await response.json() as { error: string; deleted?: boolean } };
     },
   };
 }
@@ -252,7 +251,9 @@ function timeoutFixture(fetch: (url: string, init: RequestInit) => Promise<unkno
   assert.ok(start >= 0 && end > start, "Load the current request helper from the privacy panel");
   let fire: (() => void) | undefined;
   let cleared = false;
-  const api = evaluate(panelSource.slice(start, end) + "\nexports.requestLegacy=requestLegacy;", {}, {
+  const api = evaluate<{
+    requestLegacy(input: { action: string; expectedVersion?: number; confirmation?: string }): Promise<{ json: { version: number } }>;
+  }>(panelSource.slice(start, end) + "\nexports.requestLegacy=requestLegacy;", {}, {
     fetch,
     setTimeout(callback: () => void, delay: number) { assert.equal(delay, 20_000); fire = callback; return 1; },
     clearTimeout(id: number) { assert.equal(id, 1); cleared = true; },
@@ -272,7 +273,7 @@ test("legacy client aborts a stalled request with a visible timeout error", asyn
   const f = timeoutFixture(async (_url, init) => { signal = init.signal ?? undefined; return new Promise(() => {}); });
   const request = f.request({ action: "read" });
   f.expire();
-  await assert.rejects(request, (error: any) => error.name === "LegacyRequestTimeoutError" && error.message.includes("took too long"));
+  await assert.rejects(request, (error: unknown) => error instanceof Error && error.name === "LegacyRequestTimeoutError" && error.message.includes("took too long"));
   assert.equal(signal?.aborted, true);
   assert.equal(f.cleared, true);
 });
@@ -284,6 +285,6 @@ test("legacy client deadline includes stalled JSON parsing and deletion has an u
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(parsing, true);
   f.expire();
-  await assert.rejects(request, (error: any) => error.name === "LegacyRequestTimeoutError" && error.message.includes("could not confirm") && error.message.includes("Recheck"));
+  await assert.rejects(request, (error: unknown) => error instanceof Error && error.name === "LegacyRequestTimeoutError" && error.message.includes("could not confirm") && error.message.includes("Recheck"));
   assert.equal(f.cleared, true);
 });
