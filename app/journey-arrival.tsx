@@ -3,22 +3,22 @@
 import { CalendarDays, ChevronLeft, Sparkles, ArrowRight } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { feastFor, type Story } from '../lib/celebrations';
-import type { Chapter } from '../lib/journey';
+import { chapterScene, type Chapter } from '../lib/journey';
 import { practiceRelease } from '../lib/season-plan';
 import type { SeasonalData } from '../lib/season-routines';
 import SeasonPlan from './season-plan';
 import './journey-arrival.css';
 
 const scenes = {
-  advent: { place: 'The pilgrim road', description: 'A winding road leads to a lamplit chapel.', focus: .32 },
+  advent: { place: 'The pilgrim road', description: 'Lanterns light a snowy path up to a chapel at dawn.', focus: .67 },
   christmas: { place: 'Bethlehem', description: 'Mary and Joseph kneel beside the infant Jesus in a small stable.', focus: .5 },
   winter: { place: 'The winter crossing', description: 'Snow rests on a stone bridge above a clear mountain stream.', focus: .49 },
   lent: { place: 'The desert hermitage', description: 'A switchback climbs to a chapel cut into warm sandstone beneath a crescent moon.', focus: .58 },
-  triduum: { place: 'The cloister', description: 'Evening light fills the abbey cloister and its enclosed garden.', focus: .5 },
+  triduum: { place: 'The cloister', description: 'Seen through a cloister arch, three crosses stand on a hill in the last light of day.', focus: .68 },
   easter: { place: 'The garden tomb', description: 'The sun rises above an open tomb framed by lilies and flowering trees.', focus: .51 },
   summer: { place: 'The millstream', description: 'A wooden waterwheel stands among golden fields and green mountain pastures.', focus: .46 },
-  michael: { place: 'The hilltop chapel', description: 'A stone path winds through lavender to a lantern-lit chapel between two cypresses.', focus: .55 },
-  autumn: { place: 'The gatehouse', description: 'A lantern hangs beneath a stone arch. A leaf-strewn path leads through it under copper and crimson trees.', focus: .52 },
+  michael: { place: 'The hilltop chapel', description: 'A stone path winds through lavender to a sunlit chapel between two cypresses.', focus: .675 },
+  autumn: { place: 'The cathedral', description: 'A lantern lights a path through red maples to a cathedral overlooking a lake.', focus: .635 },
 } satisfies Record<Chapter['part'], { place: string; description: string; focus: number }>;
 
 type ArrivalProps = {
@@ -60,7 +60,7 @@ export default function JourneyArrival({ fromList, chapter, onBack, onStory, dat
   }, [focus, ratio]);
 
   return <section className="journey-arrival" data-part={chapter.part} aria-labelledby="journey-arrival-title"
-    style={{ '--arrival-ratio': ratio ?? (isNativity ? .8 : 9 / 4), '--arrival-card-width': cardWidth + 'px' } as CSSProperties}>
+    style={{ '--arrival-ratio': ratio ?? (isNativity ? .8 : 2), '--arrival-card-width': cardWidth + 'px' } as CSSProperties}>
     <button type="button" className="journey-glass-back" data-journey-back aria-label={fromList ? 'Back to season list' : 'Back to map'} onClick={onBack}>
       <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" /> {fromList ? 'List' : 'Map'}
     </button>
@@ -73,7 +73,7 @@ export default function JourneyArrival({ fromList, chapter, onBack, onStory, dat
           onLoad={event => setCardWidth(event.currentTarget.naturalWidth)}
           onError={event => { event.currentTarget.hidden = true; }} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={'/images/scene-' + chapter.part + '.webp'} alt="" data-loaded={ratio !== null}
+        <img src={chapterScene(chapter.part)} alt="" data-loaded={ratio !== null}
           onLoad={event => { const img = event.currentTarget; setRatio(img.naturalWidth / img.naturalHeight); }} />
       </div>
     </div>

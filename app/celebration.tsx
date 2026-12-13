@@ -6,21 +6,8 @@ import { cadenceHaptic } from '../lib/cadence-haptics';
 import { celebrations, type Story } from '../lib/celebrations';
 import type { Chapter } from '../lib/journey';
 import { chime } from './feast-chimes';
+import { usePanel } from './use-panel';
 import './celebration.css';
-
-function usePanel() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const panel = dialog.current!;
-    const trigger = document.activeElement;
-    panel.showModal();
-    return () => {
-      panel.close();
-      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
-    };
-  }, []);
-  return dialog;
-}
 
 const calendar = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 

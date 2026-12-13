@@ -33,7 +33,7 @@ const itinerary = {
 type Part = keyof typeof itinerary;
 const parts = Object.keys(itinerary) as Part[];
 
-function yearPart(date: string): Part {
+export function yearPart(date: string): Part {
   const season: LiturgicalSeason = liturgicalSeasonForDate(date);
   if (season !== 'ordinary') return season;
   if (michaelDay(date) !== null) return 'michael';
@@ -43,6 +43,12 @@ function yearPart(date: string): Part {
 }
 
 export type Chapter = (typeof itinerary)[Part] & { part: Part; position: number; days: string[] };
+
+// The arrival and preloader must request the same full-size landscape.
+const paintings: Partial<Record<Part, string>> = {
+  advent: 'advent-road', triduum: 'calvary', michael: 'lavender', autumn: 'cathedral',
+};
+export const chapterScene = (part: Part) => '/images/' + (paintings[part] ?? 'scene-' + part) + '.webp';
 
 export function journeyChapters(year: number) {
   const end = year === 10000 ? new Date('+010000-01-01T00:00:00Z') : adventSunday(year);

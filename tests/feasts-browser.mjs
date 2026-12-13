@@ -93,6 +93,7 @@ async function map() {
     await stop.tap();
     await p.locator('.journey-arrival[data-part=' + part + ']').waitFor();
     await p.locator('.journey-arrival-print img[data-loaded=true]').waitFor();
+    assert.ok(await p.locator('.journey-theater').evaluate(el => el.inert && getComputedStyle(el).visibility === 'hidden'));
     await checkFrame(p);
     if (part === 'christmas' || part === 'easter') {
       assert.equal(await p.locator('.journey-plan').count(), 0);
@@ -115,7 +116,20 @@ async function map() {
   assert.equal(await p.locator('.db-feast-action').count(), 0);
   await p.close();
   const motion = await open('2026-12-13', { hash: '#journey', motion: true });
+  // Capture the first frame of the reveal. Hiding the map before the iris
+  // opens used to leave one completely blank frame on the way to each stop.
+  await motion.locator('.journey-theater').evaluate(overview => {
+    const observer = new MutationObserver(() => {
+      if (!overview.inert) return;
+      const style = getComputedStyle(overview);
+      overview.dataset.firstFrame = String(style.visibility === 'visible' && Number(style.opacity) > 0);
+      observer.disconnect();
+    });
+    observer.observe(overview, { attributes: true, attributeFilter: ['inert'] });
+  });
   await motion.locator('[data-stop=advent]').click();
+  await motion.locator('.journey-arrival').waitFor();
+  assert.equal(await motion.locator('.journey-theater').getAttribute('data-first-frame'), 'true');
   await button(motion, 'Back to map').click();
   await motion.locator('[data-stop=easter]').click();
   await motion.locator('[data-stop=christmas]').click();

@@ -7,7 +7,7 @@
 .db-shell[data-view] .db-header { align-items: end; min-height: clamp(12.8rem,53vw,17rem); }
 .db-shell[data-view] .db-header-copy > p:first-child { color: #fff0d1; margin-bottom: .85rem; }
 .db-shell[data-view=today] .db-header {
-  container: today-art / inline-size; min-height: clamp(205px, 53vw, 272px);
+  container: today-art / inline-size; min-height: clamp(205px, 59vw, 330px);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto;
   gap: 0; padding-top: max(.82rem, env(safe-area-inset-top));
 }
@@ -16,19 +16,20 @@
 .db-shell[data-view=today] .db-header .db-header-copy h1 { grid-row: 2; grid-column: 1 / -1; padding-top: .3rem; }
 .db-shell[data-view=today] .db-header-copy .db-header-date { grid-row: 3; grid-column: 1 / -1; }
 .db-shell[data-view=today][data-part] .db-header::before {
-  background-image: linear-gradient(0deg, #0f101be8, #100e1c33 67%, transparent),
-    linear-gradient(90deg,#0f12204d, transparent 65%), var(--today-scene,url('/images/journey-abbey.webp'));
+  background-image: linear-gradient(0deg, #0f101be8, #100e1c20 66%, transparent),
+    linear-gradient(90deg,#0f122070, transparent 70%), var(--today-scene,url('/images/journey-abbey.webp'));
   background-position: center,center, var(--today-position, center);
   image-rendering: auto;
 }
-.db-shell[data-part=christmas] { --today-scene: url('/images/magi.webp'); --today-position: 50% 36%; }
+.db-shell[data-part=advent] { --today-scene: url('/images/advent-road.webp'); --today-position: 87% top; }
+.db-shell[data-part=christmas] { --today-scene: url('/images/bethlehem-road.webp'); --today-position: 95% 25%; }
 .db-shell[data-part=easter] { --today-scene: url('/images/scene-easter.webp'); --today-position: 50% 24%; }
-.db-shell[data-part=triduum] { --today-scene: url('/images/scene-triduum.webp'); }
+.db-shell[data-part=triduum] { --today-scene: url('/images/calvary.webp'); --today-position: 63% center; }
 .db-shell[data-part=lent] { --today-scene: url('/images/scene-lent.webp'); }
 .db-shell[data-part=winter] { --today-scene: url('/images/scene-winter.webp'); }
 .db-shell[data-part=summer] { --today-scene: url('/images/scene-summer.webp'); }
-.db-shell[data-part=michael] { --today-scene: url('/images/scene-michael.webp'); }
-.db-shell[data-part=autumn] { --today-scene: url('/images/scene-autumn.webp'); }
+.db-shell[data-part=michael] { --today-scene: url('/images/lavender.webp'); --today-position: 77% top; }
+.db-shell[data-part=autumn] { --today-scene: url('/images/cathedral.webp'); --today-position: 90% top; }
 .db-shell .db-demo-shortcut {
   grid-row: 1; grid-column: 2; align-self: start;
   border-radius: 30px; color: #fff3d7; background: #17172fc9; border: 1px solid #ffefc96b;
@@ -61,7 +62,6 @@
 .db-shell :is(button,summary,input,textarea,a) { scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 .db-feast-action .db-row { cursor: pointer; }
 .db-feast-action strong { font: 400 1.23rem/1.35 Georgia,serif; letter-spacing: -.012em; }
-.db-week-total { font-size: .84rem; margin-bottom: .55rem; color: #ffe0b4; }
 .db-shell .db-header-copy > p:first-child::before { filter: none; }
 .db-device { padding: 0 0 1rem; max-width: 60ch; }
 .db-device p { margin-top: .65rem; color: #c3d0ce; font-size: .93rem; }

@@ -10,7 +10,7 @@ export const celebrations = {
     question: 'What gift will you bring?',
     scenes: [
       {
-        art: 'scene-christmas', alt: 'The star shines over Mary, Joseph and the newborn Jesus in a manger.',
+        art: 'nativity', alt: 'Mary and Joseph lean close to the newborn Jesus in the manger under the star of Bethlehem.',
         title: 'Jesus is born!', reference: 'Luke 2:6–20',
         body: 'There’s no room at the inn. Mary wraps her son in cloth and lays him in a manger. Out in the fields, the sky fills with angels singing glory to God.',
         next: 'Follow the star',
@@ -41,7 +41,7 @@ export const celebrations = {
     question: 'How will you share the joy?',
     scenes: [
       {
-        art: 'scene-easter', alt: 'Morning sunlight spills into an empty tomb. The stone has been rolled away.',
+        art: 'garden-dawn', alt: 'Two women discover the empty tomb at sunrise. A folded cloth rests inside and the stone has been rolled away.',
         title: 'Christ is risen!', reference: 'Luke 24:1–9',
         body: 'At dawn the women bring spices to the tomb. The stone has been rolled away. Two men in dazzling clothes tell them that Jesus is alive.',
         next: 'Enter the garden',

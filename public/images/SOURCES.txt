@@ -27,3 +27,32 @@ magi.webp — The Magi follow the star to Bethlehem.
 risen.webp — Jesus calls Mary Magdalene by name in the garden.
 gifts.webp — The Magi offer gifts to Jesus.
 emmaus.webp — Jesus breaks bread at Emmaus.
+
+Cadence Training and seasonal paintings, December 2026. Original artwork generated
+with the built-in OpenAI ImageGen tool. See docs/ILLUSTRATIONS.md for the prompts.
+advent-road.webp — A lantern-lit road to the Advent chapel.
+bethlehem-road.webp — The Magi follow the star toward Bethlehem.
+calvary.webp — Three crosses seen from the cloister at dusk.
+lavender.webp — A hilltop chapel surrounded by late-summer lavender.
+cathedral.webp — The autumn cathedral at the end of the Church year.
+nativity.webp — Mary and Joseph beside the newborn Jesus.
+garden-dawn.webp — Two women discover the empty tomb.
+oratory.webp — A candle and rosary beneath a rose window.
+gethsemane.webp — Jesus prays in the garden.
+galilee.webp — Jesus offers his hand by the fishing boats.
+annunciation.webp — Gabriel offers Mary a stem of lilies at dawn.
+visitation.webp — Mary and Elizabeth embrace in the hill country.
+at-the-door.webp — Joseph knocks on a door in Bethlehem as Mary waits.
+shepherd.webp — The Good Shepherd holds a lamb close.
+loaves.webp — A basket holds five loaves and two fish beside the Sea of Galilee.
+pentecost.webp — The Holy Spirit descends on Mary and the disciples.
+training-sabbath.webp — A bench overlooking an island chapel.
+training-pickup.webp — An outdoor court at sunset.
+training-strength.webp — Morning light on a pair of dumbbells.
+training-steps.webp — Flower-lined steps to a village church by the sea.
+training-trail.webp — A footbridge on a woodland trail.
+training-iron.webp — Kettlebells on a terrace above the river at dusk.
+training-summit.webp — The path to a summit cross.
+The nine journey cards and corresponding inline previews are resized from the
+arrival paintings by scripts/journey-cards.mjs. Earlier versions are preserved in
+artwork/previous outside the app bundle.

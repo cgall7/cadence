@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'reac
 import { preload } from 'react-dom';
 import { ArrowDown, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, Dot, List, Map as MapIcon } from 'lucide-react';
 import { dateLabel, dayProgress, type DaybookRecords } from '../lib/daybook';
-import { adventStart, journeyChapters, journeyYear, trailStops, type Chapter } from '../lib/journey';
+import { adventStart, chapterScene, journeyChapters, journeyYear, trailStops, type Chapter } from '../lib/journey';
 import type { SeasonalData } from '../lib/season-routines';
 import { practiceRelease } from '../lib/season-plan';
 import { createJourneyCamera } from './journey-camera';
@@ -72,7 +72,7 @@ export default function JourneyMap({titleRef, date, today, records, seasonal, di
     if (!destination) return;
     const key = destination.days[0];
     if (trip.current === key && phase === 'travel') return;
-    preload('/images/scene-' + destination.part + '.webp', { as: 'image' });
+    preload(chapterScene(destination.part), { as: 'image' });
     trip.current = key;
     const previousFocus = document.activeElement;
     if (phase !== 'scene') indexTrigger.current = Boolean(trigger.closest('.journey-index'));
@@ -197,36 +197,38 @@ export default function JourneyMap({titleRef, date, today, records, seasonal, di
         </div>
         <p className="sr-only">{yearRange.map(value => fullDate.format(new Date(value))).join(' – ')}</p>
       </header>
-      <div className="journey-theater" data-list={list}>
-        <div id="journey-viewport" className="journey-viewport" ref={viewport} inert={phase === 'scene'}>
-          <div ref={plane} className="journey-trail" role="group" aria-label="Season stops">
-            <canvas ref={canvas} width={1} height={1} aria-hidden="true" />
-            {chapters.map((entry, i) => {
-              const current = i === currentIndex;
-              const name = entry.part === 'winter' ? 'Ordinary Time after Christmas'
-                : entry.part === 'summer' ? 'Ordinary Time after Pentecost'
-                : entry.part === 'autumn' ? 'Ordinary Time after St. Michael’s Lent' : entry.title;
-              const [left, top] = trailStops[entry.position];
-              return <button type="button" key={entry.days[0]}
-                style={{left: left + '%', top: top + '%'}}
-                data-stop={entry.part} aria-pressed={i === index}
-                aria-current={current ? 'location' : undefined}
-                aria-label={name}
-                onClick={event => visit(i, event.currentTarget)}>
-                <span aria-hidden="true"><i />{entry.part === 'triduum' ? 'Triduum' : entry.title}{current && <em>Now</em>}</span>
-              </button>;
-            })}
+      <div className="journey-surface">
+        <div className="journey-theater" data-list={list} ref={viewport} inert={phase === 'scene'}>
+          <div id="journey-viewport" className="journey-viewport">
+            <div ref={plane} className="journey-trail" role="group" aria-label="Season stops">
+              <canvas ref={canvas} width={1} height={1} aria-hidden="true" />
+              {chapters.map((entry, i) => {
+                const current = i === currentIndex;
+                const name = entry.part === 'winter' ? 'Ordinary Time after Christmas'
+                  : entry.part === 'summer' ? 'Ordinary Time after Pentecost'
+                  : entry.part === 'autumn' ? 'Ordinary Time after St. Michael’s Lent' : entry.title;
+                const [left, top] = trailStops[entry.position];
+                return <button type="button" key={entry.days[0]}
+                  style={{left: left + '%', top: top + '%'}}
+                  data-stop={entry.part} aria-pressed={i === index}
+                  aria-current={current ? 'location' : undefined}
+                  aria-label={name}
+                  onClick={event => visit(i, event.currentTarget)}>
+                  <span aria-hidden="true"><i />{entry.part === 'triduum' ? 'Triduum' : entry.title}{current && <em>Now</em>}</span>
+                </button>;
+              })}
+            </div>
           </div>
+          <ol className="journey-index">{chapters.map((part, i) =>
+            <li key={part.days[0]}><button type="button" onClick={e => visit(i, e.currentTarget)}
+              aria-pressed={i === index} aria-current={i === currentIndex ? 'location' : undefined}>
+              <ChapterArt art={part.art} />
+              <span><strong>{part.title}</strong>{i === currentIndex && <em>Now</em>}
+                <small>{chapterDates(part, chapters[i + 1], today).dateRange}</small></span>
+              <ChevronRight size={17} aria-hidden="true" />
+            </button></li>
+          )}</ol>
         </div>
-        {phase !== 'scene' && <ol className="journey-index">{chapters.map((part, i) =>
-          <li key={part.days[0]}><button type="button" onClick={e => visit(i, e.currentTarget)}
-            aria-pressed={i === index} aria-current={i === currentIndex ? 'location' : undefined}>
-            <ChapterArt art={part.art} />
-            <span><strong>{part.title}</strong>{i === currentIndex && <em>Now</em>}
-              <small>{chapterDates(part, chapters[i + 1], today).dateRange}</small></span>
-            <ChevronRight size={17} aria-hidden="true" />
-          </button></li>
-        )}</ol>}
         {scene && phase === 'scene' && <div key={scene.days[0]} className="journey-scene-layer">
           <JourneyArrival fromList={list} chapter={scene} onStory={onStory} onBack={() => returnToMap(true)} dateRange={dates.dateRange} released={dates.released} releaseLabel={dates.releaseLabel}
             today={today} date={scene.days.includes(date) ? date : scene.days[0]} seasonal={seasonal} />
@@ -260,7 +262,7 @@ export default function JourneyMap({titleRef, date, today, records, seasonal, di
           const progress = upcoming ? undefined : total > 0 && done >= total ? 'complete' : done || recorded ? 'recorded' : undefined;
           return <button type="button" key={value} aria-pressed={date === value}
             aria-current={value === today ? 'date' : undefined}
-            aria-label={`${dateLabel(value)}${value === today ? ', today' : ''}, ${status}${recorded && !upcoming ? ', reflection or workout saved' : ''}`}
+            aria-label={`${dateLabel(value)}${value === today ? ', today' : ''}, ${status}${recorded && !upcoming ? ', activity saved' : ''}`}
             data-progress={progress} onClick={() => onSelect(value)}>
             <small>{weekday.format(new Date(value))}</small>
             <strong>{Number(value.slice(-2))}</strong>

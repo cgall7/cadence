@@ -98,11 +98,13 @@
 .journey-chapter-frame[data-art=easter] { background-image: url('./journey-previews/easter.webp?inline'); }
 .journey-chapter-frame[data-art=ordinary-green] { background-image: url('./journey-previews/ordinary-green.webp?inline'); }
 .journey-chapter-frame[data-art=autumn] { background-image: url('./journey-previews/autumn.webp?inline'); }
-.journey-chapter-frame[data-art=michael] {
-  background-image: url('./journey-previews/michael.webp?inline');
-  background-position: center top;
-}
-.journey-chapter-frame[data-art=michael] img { object-position: center top; }
+.journey-chapter-frame[data-art=michael] { background-image: url('./journey-previews/michael.webp?inline'); }
+/* Keep the actual landmark in the square map thumbnail and its fallback. */
+.journey-chapter-frame:is([data-art=advent],[data-art=triduum],[data-art=michael]) { --card-focus: 85%; }
+.journey-chapter-frame[data-art=autumn] { --card-focus: 77%; }
+.journey-chapter-frame[data-art=lent] { --card-focus: 66%; }
+.journey-chapter-frame:not(.journey-arrival-print) { background-position: var(--card-focus, 50%) center; }
+.journey-chapter-frame:not(.journey-arrival-print) img { object-position: var(--card-focus, 50%) center; }
 .db-shell .journey-days button {
   display: grid;
   justify-items: center;

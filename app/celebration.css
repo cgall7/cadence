@@ -54,8 +54,8 @@ html:has(.feast-story[open],.feast-demos[open]) { overflow: hidden; }
   transform: translate(-50%,-50%); background: radial-gradient(#ffdc8970,transparent 68%); mix-blend-mode: screen;
 }
 .story-art[data-scene=magi] { --light-x: 70%; --light-y: 19%; }
-.story-art[data-scene=scene-christmas] { --light-y: 78%; }
-.story-art[data-scene=scene-easter] { --light-y: 23%; }
+.story-art[data-scene=nativity] { --light-x: 43%; --light-y: 60%; }
+.story-art[data-scene=garden-dawn] { --light-x: 60%; --light-y: 44%; }
 .story-art[data-scene=risen] { --light-x: 32%; --light-y: 27%; }
 .story-art[data-scene=gifts] { --light-y: 60%; }
 .story-particles i {

@@ -1,5 +1,6 @@
 /* Keep the chapter's artwork and its hit targets on the same camera plane. */
 .journey-stage {
+  --arrival-duration: .65s;
   isolation: isolate;
   position: relative;
   background: #29243c;
@@ -43,11 +44,12 @@
   .journey-stage .journey-mast { padding-inline: .7rem; column-gap: .2rem; }
   .db-shell .journey-stage .journey-mast h1 { font-size: 1.65rem; }
 }
-.journey-theater {
+.journey-surface {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-height: 0;
+  background: radial-gradient(ellipse at top, #4b3955, #171727 78%);
 }
 .journey-stage .journey-details-link[hidden] { display: none; }
 .journey-stage[data-phase=scene] .journey-paging { width: 100%; justify-content: space-between; }
@@ -57,8 +59,18 @@
 }
 .journey-next-name:empty { display: none; }
 
-.journey-theater { background: radial-gradient(ellipse at top, #4b3955, #171727 78%); }
-.journey-theater[data-list=true] .journey-viewport, .journey-stage[data-phase=scene] .journey-viewport { display: none; }
+/* The circular reveal opens over the same map or list you just tapped.
+   Its controls become inert immediately while the old view fades. */
+.journey-theater[inert] {
+  position: absolute; inset: 0 0 auto; visibility: hidden; opacity: 0;
+}
+.journey-scene-layer { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey-theater[inert] {
+    transition: opacity var(--arrival-duration) ease-in, visibility 0s var(--arrival-duration);
+  }
+}
+.journey-theater[data-list=true] .journey-viewport { display: none; }
 .journey-stage .journey-viewport { overflow: hidden; }
 .journey-stage .journey-trail {
   margin-inline: auto; width: min(100%, max(20rem, calc((100svh - 14.5rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)) * .666667)));
@@ -90,7 +102,7 @@
 .journey-trail button:active span { filter: brightness(1.3); }
 .journey-trail button[data-stop=christmas] span { right: -1.5rem; }
 .journey-trail button[data-stop=michael] span { left: -3.4rem; }
-.journey-stage[data-phase=travel] .journey-trail button span { opacity: .3; }
+.journey-stage:not([data-phase=map]) .journey-trail button span { opacity: .3; }
 .db-shell .journey-switch { border-radius: 50%; display: grid; place-items: center; width: 44px; }
 .journey-index { list-style: none; padding: 0 var(--gutter); }
 .db-shell .journey-index button {
@@ -130,10 +142,10 @@
 }
 @media (min-width: 680px) {
   .db-shell .journey-stage .journey-switch { display: none; }
-  .journey-stage:not([data-phase=scene]) .journey-theater {
+  .journey-stage .journey-theater {
     display: grid; grid-template-columns: 55% 45%; align-items: center;
   }
-  .journey-stage:not([data-phase=scene]) .journey-theater .journey-viewport { display: block; grid-column: 1; grid-row: 1; }
+  .journey-stage .journey-theater .journey-viewport { display: block; grid-column: 1; grid-row: 1; }
   .journey-stage .journey-trail { width: 100%; }
   .journey-theater[data-list] .journey-index { display: grid; grid-column: 2; grid-row: 1; padding: 0 1.1rem; }
   .db-shell .journey-index button { padding: .5rem 0; gap: .7rem; grid-template-columns: 2.85rem 1fr auto; }
@@ -158,7 +170,7 @@
   .journey-stage .journey-index small { font-size: .8rem; }
 }
 @container route (max-width: 16rem) {
-  .journey-stage:not([data-phase=scene]) .journey-theater { display: flex; flex-direction: column; }
+  .journey-stage .journey-theater { display: flex; flex-direction: column; }
   .journey-stage .journey-theater .journey-index { display: grid; order: 1; }
   .journey-stage:has([data-list=false]) .journey-switch { display: none; }
   .journey-stage .journey-landing { flex-wrap: wrap; }

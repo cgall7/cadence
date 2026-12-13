@@ -7,7 +7,7 @@
   container-type: inline-size;
   background: #19171d;
   color: #fff5e5;
-  animation: journey-arrive .65s cubic-bezier(.18,.72,.24,1);
+  animation: journey-arrive var(--arrival-duration) cubic-bezier(.18,.72,.24,1);
 }
 @keyframes journey-arrive {
   from { clip-path: circle(0% at var(--arrival-x, 50%) var(--arrival-y, 50%)); }
