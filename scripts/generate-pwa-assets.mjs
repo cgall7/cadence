@@ -15,7 +15,7 @@ async function walk(relative = '') {
     if (item.isDirectory()) await walk(next);
     else if (item.isFile() && (
       next.startsWith('_next/static/') && /\.(?:js|css|woff2?)$/.test(next) ||
-      /^(?:favicon\.svg|icon(?:-\d+)?\.(?:png|svg)|manifest\.webmanifest)$/.test(next) ||
+      /^(?:cadence-mark\.svg|favicon\.svg|icon(?:-\d+)?\.(?:png|svg)|manifest\.webmanifest)$/.test(next) ||
       next.startsWith('images/') && /\.(?:png|jpe?g|webp|svg)$/.test(next)
     )) assets.push('/' + next);
   }

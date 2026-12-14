@@ -39,7 +39,7 @@ try {
   }
   const [index, journal] = await Promise.all([readShell('/', 'local-v2'), readShell('/journal', 'local-v2-journal')]);
   await mkdir(path.join(target, 'journal'), { recursive: true });
-  for (const name of ['_next', 'images', 'favicon.svg', 'icon.svg', 'icon-192.png',
+  for (const name of ['_next', 'images', 'cadence-mark.svg', 'favicon.svg', 'icon.svg', 'icon-180.png', 'icon-192.png',
     'icon-512.png', 'manifest.webmanifest', 'sw.js']) {
     await cp(path.join(assets, name), path.join(target, name), { recursive: true });
   }
