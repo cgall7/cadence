@@ -87,7 +87,8 @@
 }
 .journey-arrival[data-part=advent] { --arrival-position: center top; }
 .journey-arrival[data-part=christmas] { --arrival-position: center 73%; }
-.journey-arrival[data-part=autumn] { --arrival-position: center 33%; }
+/* Keep the cathedral spire and the lake in the frame on shorter screens. */
+.journey-arrival[data-part=autumn] .journey-arrival-picture { min-height: min(66.67cqw, 320px); }
 .journey-arrival-print img[hidden], .journey-arrival-print img[data-loaded=false] { visibility: hidden; }
 
 .journey-arrival-caption {
@@ -103,10 +104,7 @@
   background: linear-gradient(0deg, #19171d, #19171d9e 34%, transparent);
   pointer-events: none;
 }
-.journey-arrival-copy {
-
-  padding: .2rem var(--gutter) .85rem;
-}
+.journey-arrival-copy { padding: .2rem var(--gutter) .85rem; }
 .db-shell .journey-arrival .journey-arrival-place {
   display: flex;
   align-items: center;
@@ -151,6 +149,14 @@
   display: flex; align-items: center; justify-content: center; gap: .7rem;
   padding: .6rem 1.1rem; margin: 1rem 0; min-height: 48px;
   color: #231c2a; background: #ffdc99; font-weight: 650; border-radius: 30px;
+}
+/* The primary action follows the dates when a full reading would push it
+   below the visible part of the page. There is only one interactive item. */
+@container journey-page (max-height: 40rem) {
+  .journey-invitation:has(.journey-celebrate) {
+    display: flex; flex-direction: column-reverse; align-items: flex-start;
+  }
+  .db-shell .journey-map .journey-celebrate { margin: .65rem 0 .35rem; }
 }
 .journey-arrival .journey-plan {
   margin: 0;

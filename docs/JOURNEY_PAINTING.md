@@ -13,7 +13,7 @@ node scripts/journey-dawn.mjs /path/to/First-Light-Master.png
 node --experimental-strip-types scripts/journey-cards.mjs
 ```
 
-[Journey exports](../scripts/journey-dawn.mjs) include the 800 × 1200 and 1440 × 2160 overviews and 3:2 windows around the landmarks. The 1440 × 960 arrival images leave space to pan. The cathedral uses a wider 1560 × 1040 window to include its reflection. The [card script](../scripts/journey-cards.mjs) derives the list cards and inline fallback images. The production service worker and the iPhone archive include the local images automatically.
+[Journey exports](../scripts/journey-dawn.mjs) include the 800 × 1200 and 1440 × 2160 overviews and 3:2 windows around the landmarks. The 1440 × 960 arrival images leave space to pan. The cathedral uses a wider 1950 × 1300 window to include its reflection. The [card script](../scripts/journey-cards.mjs) derives the list cards and inline fallback images. The production service worker and the iPhone archive include the local images automatically.
 
 ## Generation prompts
 

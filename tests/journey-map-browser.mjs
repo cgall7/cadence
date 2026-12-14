@@ -9,6 +9,15 @@ const safari = process.argv[3] === 'webkit';
 const browser = safari ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 
+async function checkTapArea(control) {
+  const visible = await control.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return r.width >= 44 && r.height >= 44 && [r.top + 1, r.bottom - 1].every(y =>
+      el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+  });
+  assert.ok(visible, 'An action is partially obscured or smaller than 44 points');
+}
+
 async function checkOverview(page) {
   await page.locator('.journey-painting').evaluate(image => image.decode());
   // Check before Playwright has a chance to scroll a partially hidden button into view.
@@ -50,18 +59,14 @@ async function explore(page) {
   assert.equal(await row.count(), 1);
   // Safari can expose an offscreen row in the accessibility tree. Ensure both
   // Easter and the preceding Triduum are on screen before the tap can scroll.
-  assert.ok(await row.evaluate(el => {
-    const previous = el.closest('li').previousElementSibling.querySelector('button');
-    return [previous, el].every(button => {
-      const r = button.getBoundingClientRect();
-      return r.height >= 44 && [r.top + 1, r.bottom - 1].every(y =>
-        button.contains(document.elementFromPoint(r.left + r.width / 2, y)));
-    });
-  }));
+  await checkTapArea(page.locator('.journey-index button')
+    .filter({ has: page.getByText('Easter Triduum', { exact: true }) }));
+  await checkTapArea(row);
   await row.tap();
   await page.locator('.journey-arrival[data-part=easter] img[data-loaded=true]').waitFor();
   assert.equal(await page.locator('.journey-arrival-dates').innerText(), 'Mar 28 – May 16');
-  assert.ok(await button(page, 'Preview Easter').isVisible());
+  await checkTapArea(button(page, 'Preview Easter'));
+  await checkTapArea(button(page, 'Return to today'));
   await button(page, 'Return to today').tap();
   await page.locator('[data-stop=advent][aria-current=location][aria-pressed=true]').waitFor();
   await button(page, 'Easter').focus();

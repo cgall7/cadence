@@ -19,7 +19,7 @@ for (const size of [800, 1440]) {
 const views = {
   advent: [0, 0], christmas: [312, 35], winter: [0, 126],
   lent: [312, 199], triduum: [163, 266], easter: [0, 333],
-  summer: [312, 388], michael: [0, 498], autumn: [285, 566, 312],
+  summer: [312, 388], michael: [0, 498], autumn: [210, 550, 390],
 };
 const pixels = n => Math.round(n * width / 600);
 for (const [part, [x, y, span = 288]] of Object.entries(views)) {

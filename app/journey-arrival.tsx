@@ -18,7 +18,7 @@ const scenes = {
   easter: { place: 'The garden tomb', description: 'A flowering tree shades the open tomb. Sunlight catches the stone rolled aside.', focus: .39 },
   summer: { place: 'The millstream', description: 'Water spills from a mill wheel beside a green meadow.', focus: .66 },
   michael: { place: 'The abbey', description: 'Lavender blooms below the bell tower of a hillside abbey.', focus: .47 },
-  autumn: { place: 'The cathedral', description: 'The lake reflects the light on a cathedral among copper trees.', focus: .615 },
+  autumn: { place: 'The cathedral', description: 'The lake reflects the light on a cathedral among copper trees.', focus: .68 },
 } satisfies Record<Chapter['part'], { place: string; description: string; focus: number }>;
 
 type ArrivalProps = {
@@ -81,12 +81,14 @@ export default function JourneyArrival({ fromList, chapter, onBack, onStory, dat
         <p className="journey-arrival-place">{place}</p>
         <h2 id="journey-arrival-title">{chapter.title}</h2>
         <p className="journey-arrival-dates">{dateRange}</p>
-        <p className="journey-arrival-note">{chapter.note}</p>
-        {feast && <button type="button" className="journey-celebrate"
-          onClick={() => onStory({ feast, mode: live ? 'live' : 'demo' })}>
-          <Sparkles size={18} aria-hidden="true" />
-          {live ? 'Celebrate ' : 'Preview '}{chapter.title} <ArrowRight size={17} aria-hidden="true" />
-        </button>}
+        <div className="journey-invitation">
+          <p className="journey-arrival-note">{chapter.note}</p>
+          {feast && <button type="button" className="journey-celebrate"
+            onClick={() => onStory({ feast, mode: live ? 'live' : 'demo' })}>
+            <Sparkles size={18} aria-hidden="true" />
+            {live ? 'Celebrate ' : 'Preview '}{chapter.title} <ArrowRight size={17} aria-hidden="true" />
+          </button>}
+        </div>
         {released ? <SeasonPlan chapter={chapter} today={today} date={date} data={seasonal} />
         : <p className="journey-arrival-release"><CalendarDays size={17} strokeWidth={1.5} aria-hidden="true" />
           <span>Practices open <time dateTime={practiceRelease(chapter.days[0])}>{releaseLabel}</time></span>
