@@ -10,15 +10,15 @@ import SeasonPlan from './season-plan';
 import './journey-arrival.css';
 
 const scenes = {
-  advent: { place: 'The pilgrim road', description: 'Lanterns light a snowy path up to a chapel at dawn.', focus: .67 },
-  christmas: { place: 'Bethlehem', description: 'Mary and Joseph kneel beside the infant Jesus in a small stable.', focus: .5 },
-  winter: { place: 'The winter crossing', description: 'Snow rests on a stone bridge above a clear mountain stream.', focus: .49 },
-  lent: { place: 'The desert hermitage', description: 'A switchback climbs to a chapel cut into warm sandstone beneath a crescent moon.', focus: .58 },
-  triduum: { place: 'The cloister', description: 'Seen through a cloister arch, three crosses stand on a hill in the last light of day.', focus: .68 },
-  easter: { place: 'The garden tomb', description: 'The sun rises above an open tomb framed by lilies and flowering trees.', focus: .51 },
-  summer: { place: 'The millstream', description: 'A wooden waterwheel stands among golden fields and green mountain pastures.', focus: .46 },
-  michael: { place: 'The hilltop chapel', description: 'A stone path winds through lavender to a sunlit chapel between two cypresses.', focus: .675 },
-  autumn: { place: 'The cathedral', description: 'A lantern lights a path through red maples to a cathedral overlooking a lake.', focus: .635 },
+  advent: { place: 'The pilgrim road', description: 'Sunbeams reach a snow-covered chapel with a single glowing window.', focus: .36 },
+  christmas: { place: 'Bethlehem', description: 'Two lanterns light the manger in a timber stable beneath the mountains.', focus: .655 },
+  winter: { place: 'The winter crossing', description: 'Snow rests on a stone bridge above a thawing mountain stream.', focus: .49 },
+  lent: { place: 'The wilderness', description: 'The road bends through the ochre cliffs of the desert.', focus: .65 },
+  triduum: { place: 'Calvary', description: 'Three wooden crosses rise above a ridge in the morning mist.', focus: .5 },
+  easter: { place: 'The garden tomb', description: 'A flowering tree shades the open tomb. Sunlight catches the stone rolled aside.', focus: .39 },
+  summer: { place: 'The millstream', description: 'Water spills from a mill wheel beside a green meadow.', focus: .66 },
+  michael: { place: 'The abbey', description: 'Lavender blooms below the bell tower of a hillside abbey.', focus: .47 },
+  autumn: { place: 'The cathedral', description: 'The lake reflects the light on a cathedral among copper trees.', focus: .615 },
 } satisfies Record<Chapter['part'], { place: string; description: string; focus: number }>;
 
 type ArrivalProps = {
@@ -38,11 +38,10 @@ export default function JourneyArrival({ fromList, chapter, onBack, onStory, dat
   const { place, description, focus } = scenes[chapter.part];
   const feast = feastFor(chapter);
   const live = chapter.days.includes(today);
-  const isNativity = chapter.part === 'christmas';
-  const card = isNativity ? 'arrival-christmas' : 'journey-' + chapter.art;
+  const card = 'journey-' + chapter.art;
   const viewport = useRef<HTMLDivElement>(null);
   const [ratio, setRatio] = useState<number | null>(null);
-  const [cardWidth, setCardWidth] = useState(isNativity ? 152 : 162);
+  const [cardWidth, setCardWidth] = useState(162);
   const [canPan, setCanPan] = useState(false);
 
   useLayoutEffect(() => {
@@ -60,7 +59,7 @@ export default function JourneyArrival({ fromList, chapter, onBack, onStory, dat
   }, [focus, ratio]);
 
   return <section className="journey-arrival" data-part={chapter.part} aria-labelledby="journey-arrival-title"
-    style={{ '--arrival-ratio': ratio ?? (isNativity ? .8 : 2), '--arrival-card-width': cardWidth + 'px' } as CSSProperties}>
+    style={{ '--arrival-ratio': ratio ?? 1.5, '--arrival-card-width': cardWidth + 'px' } as CSSProperties}>
     <button type="button" className="journey-glass-back" data-journey-back aria-label={fromList ? 'Back to season list' : 'Back to map'} onClick={onBack}>
       <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" /> {fromList ? 'List' : 'Map'}
     </button>

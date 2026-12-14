@@ -25,7 +25,7 @@ import {
 } from '../lib/daybook';
 import { affectsDaybook, changeDay, changePrayer, readDaybook } from '../lib/daybook-storage';
 import { DevotionRibbon } from './season-art';
-import JourneyMap from './journey-map';
+import JourneyMap, { preloadJourney } from './journey-map';
 import DeviceStatus from './device-status';
 import LifetimeJourney from './lifetime-journey';
 import './daybook.css';
@@ -59,6 +59,7 @@ export default function Daybook() {
   const [origin, setOrigin] = useState<TrainingOrigin | null>(null);
   const [tabDirection, setTabDirection] = useState<'forward' | 'back'>();
   const movementLink = useRef<HTMLButtonElement>(null);
+  const journeyScroll = useRef<HTMLDivElement>(null);
   const journeyDay = useRef<HTMLHeadingElement>(null);
   const pageTitle = useRef<HTMLHeadingElement>(null);
   const pendingNavigation = useRef<{ top: number; returnToMovement?: boolean; openDay?: boolean } | null>(null);
@@ -79,7 +80,7 @@ export default function Daybook() {
     }
     const target = pending.returnToMovement ? movementLink.current : pageTitle.current;
     target?.focus({ preventScroll: true });
-    window.scrollTo({ top: pending.top, behavior: 'instant' });
+    (journeyScroll.current ?? window).scrollTo({ top: pending.top, behavior: 'instant' });
   }, [view]);
 
   useEffect(() => {
@@ -100,6 +101,7 @@ export default function Daybook() {
         setStory(null);
         setSelected(null);
         setOrigin(null);
+        journeyScroll.current?.scrollTo({ top: 0, behavior: 'instant' });
         setView(hash === '#training' ? 'Training' : 'Calendar');
         window.scrollTo({ top: 0, behavior: 'instant' });
       } else return;
@@ -135,6 +137,7 @@ export default function Daybook() {
     }
     if (process.env.NODE_ENV === 'production') void registerPwa();
     syncDate();
+    preloadJourney();
     syncRecords();
     syncSeasonal();
     syncDevotion();
@@ -222,7 +225,7 @@ export default function Daybook() {
     if (view !== 'Today' && view !== 'Calendar') return;
     cadenceHaptic('selection');
     navigate('Training', date === today ? undefined : date);
-    setOrigin({ view, date, scroll: window.scrollY });
+    setOrigin({ view, date, scroll: journeyScroll.current?.scrollTop ?? window.scrollY });
   }
 
   function focusJourneyDay() {
@@ -469,7 +472,7 @@ export default function Daybook() {
           </details>}
         {demos && <FeastDemos chapters={chapters} onOpen={selection => { setDemos(false); setStory(selection); }} onClose={() => setDemos(false)} />}
       </>}
-      {view === 'Calendar' && <div className="db-journey">
+      {view === 'Calendar' && <div className="db-journey" ref={journeyScroll}>
         <JourneyMap onStory={setStory} titleRef={pageTitle} date={date} today={today} records={records} seasonal={seasonal} direction={direction} onSelect={chooseDate} onOpen={() => {
           cadenceHaptic('selection');
           focusJourneyDay();

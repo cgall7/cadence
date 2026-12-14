@@ -45,10 +45,7 @@ export function yearPart(date: string): Part {
 export type Chapter = (typeof itinerary)[Part] & { part: Part; position: number; days: string[] };
 
 // The arrival and preloader must request the same full-size landscape.
-const paintings: Partial<Record<Part, string>> = {
-  advent: 'advent-road', triduum: 'calvary', michael: 'lavender', autumn: 'cathedral',
-};
-export const chapterScene = (part: Part) => '/images/' + (paintings[part] ?? 'scene-' + part) + '.webp';
+export const chapterScene = (part: Part) => '/images/pilgrim-' + part + '.webp';
 
 export function journeyChapters(year: number) {
   const end = year === 10000 ? new Date('+010000-01-01T00:00:00Z') : adventSunday(year);
@@ -67,16 +64,16 @@ export function journeyChapters(year: number) {
 
 // The pin centres and travelling light share the painting’s coordinate system.
 export const trailSize = { width: 600, height: 900 };
-export const trailStart = [135, 128] as const;
+export const trailStart = [138, 124] as const;
 export const trailLegs = [
-  [[183, 140], [250, 149], [338, 149], [422, 135], [471, 132], [503, 142]],
-  [[511, 151], [484, 163], [385, 176], [272, 189], [204, 201], [179, 214], [203, 229]],
-  [[222, 246], [275, 261], [337, 273], [350, 290], [388, 304], [457, 313]],
-  [[486, 321], [499, 334], [482, 345], [404, 355], [357, 345], [311, 346], [258, 374]],
-  [[217, 390], [227, 404], [312, 421], [351, 435], [364, 448], [351, 463], [247, 486], [263, 507], [228, 518], [167, 525]],
-  [[118, 540], [101, 556], [111, 571], [169, 582], [281, 601], [354, 617], [386, 639]],
-  [[381, 649], [358, 663], [257, 678], [181, 696]],
-  [[156, 711], [161, 728], [216, 742], [300, 752], [369, 754], [447, 770]],
+  [[165,132],[150,146],[175,154],[235,158],[342,164],[409,171],[438,179],[447,187],[438,193]],
+  [[413,199],[311,207],[232,213],[180,221],[145,218],[111,225],[84,235],[72,241]],
+  [[63,250],[80,258],[115,265],[162,270],[217,280],[243,291],[358,297],[435,306],[484,320],[501,335]],
+  [[489,345],[432,355],[353,367],[297,382]],
+  [[262,394],[192,403],[166,413],[176,421],[202,430],[174,455],[119,477]],
+  [[148,488],[137,494],[151,498],[178,506],[237,514],[366,519],[412,526],[431,534]],
+  [[444,541],[422,550],[367,557],[305,562],[243,571],[203,579],[184,587],[199,596]],
+  [[220,614],[194,634],[246,647],[266,655],[248,661],[183,674],[151,687],[150,696],[171,705],[268,723],[286,729],[332,733],[404,733]],
 ] as const;
 export const trailStops = [trailStart, ...trailLegs.map(leg => leg[leg.length - 1])]
   .map(([x, y]) => [100 * x / trailSize.width, 100 * y / trailSize.height]);

@@ -67,11 +67,12 @@ test('a live story choice lasts one day and replay keeps the original check-in',
   }
 });
 
-test('the nine map targets fit and do not overlap at 320px', () => {
+test('the nine map targets fit and do not overlap at the narrowest map width', () => {
+  const width = 228 / 100, height = 342 / 100;
   assert.equal(trailStops.length, 9);
   for (const [i, [x, y]] of trailStops.entries()) {
-    assert.ok(x * 3.2 >= 22 && (100 - x) * 3.2 >= 22);
-    assert.ok(y * 4.8 >= 22 && (100 - y) * 4.8 >= 22);
-    assert.ok(trailStops.slice(i + 1).every(([a, b]) => Math.abs(x - a) * 3.2 >= 44 || Math.abs(y - b) * 4.8 >= 44));
+    assert.ok(x * width >= 22 && (100 - x) * width >= 22);
+    assert.ok(y * height >= 22 && (100 - y) * height >= 22);
+    assert.ok(trailStops.slice(i + 1).every(([a, b]) => Math.abs(x - a) * width >= 44 || Math.abs(y - b) * height >= 44));
   }
 });

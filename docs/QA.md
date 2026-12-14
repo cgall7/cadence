@@ -23,6 +23,8 @@ npm install --prefix "$qa" --no-save playwright@1.65.1
 "$qa/node_modules/.bin/playwright" install webkit
 NODE_PATH="$qa/node_modules" node tests/feasts-browser.mjs http://127.0.0.1:48298/
 NODE_PATH="$qa/node_modules" node tests/feasts-browser.mjs http://127.0.0.1:48298/ webkit
+NODE_PATH="$qa/node_modules" node tests/journey-map-browser.mjs http://127.0.0.1:48298/
+NODE_PATH="$qa/node_modules" node tests/journey-map-browser.mjs http://127.0.0.1:48298/ webkit
 NODE_PATH="$qa/node_modules" node --experimental-strip-types tests/training-browser.mjs http://127.0.0.1:48298/ chrome --offline --art
 NODE_PATH="$qa/node_modules" node --experimental-strip-types tests/training-browser.mjs http://127.0.0.1:48298/ webkit --art
 ```
@@ -34,6 +36,14 @@ NODE_PATH="$qa/node_modules" node --experimental-strip-types tests/training-brow
 - Travel to all nine stops. Try the first stop, an interrupted trip, a different Church year, a date jump and the season list. On wide screens the map and index share a view. Check the return focus and reduced motion. December 17 keeps Christmas practices closed and December 18 allows preparation. Future checks stay disabled.
 - Visit December 25, 2026 and March 28, 2027. Save a story choice twice. The same one-day practice appears once. Mark the daily action, the gift and movement, reload, open the day through Progress and undo the daily action. Movement and the gift must remain checked.
 - In Chrome, reopen the app offline after the worker takes control. Visit both stories and verify every scene loads. Open Journey and both forms of the journal URL. WebKit runs the online walkthrough separately.
+
+### First Light
+
+Start on Journey in a fresh profile during Advent. Tap List and find Easter by name. At default type size, both the Easter Triduum and Easter should be visible together before scrolling, even on a short screen. Check the dates and preview, then use Today to return directly to Advent. Enter Easter again with the keyboard. Escape should leave the ring on Easter, the star at Advent and focus on the Easter waypoint. Repeat after changing the Church year. For a first-use study, ask a new reader to find Easter and return to today without explaining the controls. Record the first tap and any wrong turns separately from the automated checks.
+
+Check 320 × 568, 375 × 548 with Safari controls, 375 × 667 and 440 × 956 at their native densities. The map must keep a 2:3 aspect ratio. Before scrolling, hit-test the edges of every waypoint and the Visit control. Each waypoint must have a separate 44 × 44 point area. Check the dim sky, tree edges, road and transitions at actual size. Compare the closer views with the [full painting](JOURNEY_PAINTING.md). At larger accessibility sizes, scroll to the index below the map. Both rows of navigation should stay outside the scroll region.
+
+After the service worker has taken control, disconnect the production server and reopen Journey from a fresh browser tab. Visit all nine scenes offline. On hardware, check the focus announcements for today and the selected stop with VoiceOver, then enable Reduce Motion and repeat.
 
 ### Training and artwork
 
@@ -56,7 +66,7 @@ xcodebuild -project ios/Cadence.xcodeproj -scheme Cadence -configuration Release
   -only-testing:DaybookTests test
 ```
 
-The three UI tests use native accessibility labels to complete both demos, visit all nine stops, switch tabs, open and dismiss a prayer and change the displayed week. Confirm that the production ZIP, simulator build and iOS archive contain the same browser assets. A Release simulator launch and an unsigned device archive test the bundle. Before distributing, use an approved signing team and validate installation and update on a physical iPhone, including first launch offline, retained records, VoiceOver, Dynamic Type, Reduce Motion, haptics, audio and the share sheet. Confirm the liturgical text and selected calendar with an editorial reviewer.
+The four UI tests use native accessibility labels to complete both demos, visit all nine stops, return from another Church year, switch tabs, open and dismiss a prayer and change the displayed week. Confirm that the production ZIP, simulator build and iOS archive contain the same browser assets. A Release simulator launch and an unsigned device archive test the bundle. Before distributing, use an approved signing team and validate installation and update on a physical iPhone, including first launch offline, retained records, VoiceOver, Dynamic Type, Reduce Motion, haptics, audio and the share sheet. Confirm the liturgical text and selected calendar with an editorial reviewer.
 
 ## Earlier journal verification — 2026-10-30
 

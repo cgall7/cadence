@@ -1,6 +1,6 @@
 /* Keep the chapter's artwork and its hit targets on the same camera plane. */
 .journey-stage {
-  --arrival-duration: .65s;
+  --arrival-duration: .42s;
   isolation: isolate;
   position: relative;
   background: #29243c;
@@ -8,42 +8,37 @@
 }
 .journey-stage .journey-mast {
   align-items: center;
-  padding: max(.75rem, env(safe-area-inset-top)) var(--gutter) .65rem;
-  background: linear-gradient(115deg, #30283b, #49385b);
+  padding: max(5px, env(safe-area-inset-top)) var(--gutter) 5px;
+  background: linear-gradient(115deg, #302c3d, #383449);
 }
 .db-shell .journey-stage .journey-mast h1 {
   font: 500 clamp(1.9rem, 6.8vw, 2.75rem)/1.1 Georgia, serif;
   letter-spacing: -.045em;
 }
+/* Focus moves to the page title for screen readers on tab changes.
+   Keep keyboard outlines on controls without drawing a box around the title. */
+.db-shell .journey-mast h1[tabindex="-1"]:focus { outline: none; }
 .journey-stage .journey-landing {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  padding: .75rem var(--gutter) 1rem;
+  padding: 8px var(--gutter);
   border-top: 1px solid #e4c79d42;
-  background: linear-gradient(125deg, #292338, #191924);
+  background: linear-gradient(135deg, #2b2839, #191a25);
 }
-.journey-paging { order: 2; display: flex; gap: .2rem; }
+.journey-paging { order: 2; display: flex; flex: none; gap: .2rem; }
 .db-shell .journey-paging button {
-  width: 44px; display: grid; place-items: center; border-radius: 50%;
+  width: 44px; min-width: 44px; display: grid; place-items: center; border-radius: 50%;
 }
 .db-shell .journey-details-link {
   display: flex; align-items: center; gap: .75rem; min-width: 0;
   background: transparent; border: 0; text-align: left; padding: 0;
 }
-.db-shell .journey-stage .journey-details-link .journey-chapter-frame {
-  width: clamp(3rem, 12vw, 4.5rem); height: 3.3rem; aspect-ratio: auto;
-  align-self: center; flex-shrink: 0; border-radius: .55rem; border: 1px solid #ac91a966;
-}
 .journey-details-link strong { display: block; font: 500 clamp(1.25rem, 4vw, 1.65rem)/1.1 Georgia, serif; }
-.db-shell .journey-details-link small { display: flex; align-items: center; gap: .35rem; color: #edcea2; margin-top: .3rem; }
+.db-shell .journey-details-link small { display: flex; align-items: center; gap: .35rem; color: #edcea2; margin-top: .2rem; font-size: .8125rem; line-height: 1.3; }
 .db-shell .journey-stage .journey-details-link { border: none; background: transparent; }
 .db-shell .journey-browse > summary::after { content: none; }
-@media (max-width: 359px) {
-  .journey-stage .journey-mast { padding-inline: .7rem; column-gap: .2rem; }
-  .db-shell .journey-stage .journey-mast h1 { font-size: 1.65rem; }
-}
 .journey-surface {
   position: relative;
   isolation: isolate;
@@ -51,7 +46,6 @@
   min-height: 0;
   background: radial-gradient(ellipse at top, #4b3955, #171727 78%);
 }
-.journey-stage .journey-details-link[hidden] { display: none; }
 .journey-stage[data-phase=scene] .journey-paging { width: 100%; justify-content: space-between; }
 .db-shell .journey-stage[data-phase=scene] .journey-paging button:last-child {
   width: auto; min-width: 44px; padding-inline: .8rem;
@@ -72,38 +66,43 @@
 }
 .journey-theater[data-list=true] .journey-viewport { display: none; }
 .journey-stage .journey-viewport { overflow: hidden; }
+/* Reserve the year controls, safe area and the selected season panel.
+   The minimum preserves separation between 44-point touch targets. */
 .journey-stage .journey-trail {
-  margin-inline: auto; width: min(100%, max(20rem, calc((100svh - 14.5rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)) * .666667)));
-  container-type: inline-size;
+  margin-inline: auto;
+  width: min(100%, max(228px, calc((100cqh - 116px - max(5px, env(safe-area-inset-top))) * 2 / 3)));
 }
 .journey-theater .journey-trail canvas { z-index: 2; }
 .db-shell .journey-trail button {
   position: absolute; width: 44px; height: 44px; transform: translate(-50%,-50%); padding: 0;
-  display: grid; place-items: center; border: 0; background: none; scroll-margin-bottom: 6rem;
+  display: grid; place-items: center; border: 0; background: none; scroll-margin-bottom: .5rem;
 }
 .journey-trail button span {
-  position: absolute; display: flex; align-items: center; justify-content: center; gap: .32rem;
-  padding: .27rem .56rem; color: #fffbef; white-space: nowrap; font-size: clamp(.69rem,3.15cqw,.88rem);
-  font-weight: 650; line-height: 1.2; border-radius: 30px;
-  border: 1px solid #fff1cdab; background: #1c162eeb; box-shadow: 0 2px 7px #0e0717a6;
+  display: grid; place-items: center; width: 17px; height: 17px;
+  border-radius: 50%; border: 1px solid #674727; background: #fff5d7;
+  box-shadow: 0 1px 4px #27192ca6, inset 0 0 0 2px #fff9eb;
 }
-.journey-trail button span i {
-  height: .43rem; width: .43rem; background: #ffd495; transform: rotate(45deg);
-  box-shadow: 0 0 6px #ffb55e; border-radius: 1px;
+.journey-trail button span svg { color: #693e25; }
+.journey-trail button[aria-current] span svg { color: #fffce3; }
+.journey-trail button[aria-pressed=true] span {
+  outline: 2px solid #fff8ec; outline-offset: 3px; box-shadow: 0 0 0 7px #322b47;
 }
-.journey-trail button[aria-pressed=true] span { background: #ffdfa2; color: #231932; border-color: white; box-shadow: 0 0 0 3px #3126508c, 0 0 20px #ffd47e; }
-.journey-trail button[aria-pressed=true] i { background: #563774; }
-.journey-trail button[aria-current] span { outline: 2px solid #acf2dc; outline-offset: 2px; }
-.journey-trail em, .journey-index em {
-  position: absolute; bottom: calc(100% + 3px); border-radius: .35rem; padding: .12rem .36rem;
-  font: 750 .58rem/1.2 system-ui; text-transform: uppercase; letter-spacing: .07em; background: #b2ffe0; color: #12332c;
+.journey-trail button[aria-current] span {
+  width: 25px; height: 25px; background: radial-gradient(#db8929,#7f3e0d); border-color: #fff5b3;
+  box-shadow: 0 0 0 1px #834415, 0 0 0 3px #ffe7a1, 0 0 15px 8px #ffcf62ad;
 }
-.journey-trail button:focus-visible span { outline: 3px solid white; outline-offset: 3px; }
-.journey-trail button:active span { filter: brightness(1.3); }
-.journey-trail button[data-stop=christmas] span { right: -1.5rem; }
-.journey-trail button[data-stop=michael] span { left: -3.4rem; }
-.journey-stage:not([data-phase=map]) .journey-trail button span { opacity: .3; }
-.db-shell .journey-switch { border-radius: 50%; display: grid; place-items: center; width: 44px; }
+.journey-trail button:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 5px #282337; }
+.journey-index em {
+  border-radius: .35rem; padding: .15rem .36rem; font: 700 .7rem system-ui;
+  background: #ffe4ab; color: #32243b;
+}
+.db-shell .journey-stage :is(.journey-switch,.journey-home) {
+  border-radius: 24px; display: flex; align-items: center; gap: 4px;
+  min-width: 44px; padding-inline: .65rem; font-weight: 600;
+}
+.db-shell .journey-stage .journey-home { color: #ffdfa4; }
+.db-shell .journey-stage .journey-details-link { flex: 1; justify-content: space-between; flex-wrap: wrap; }
+.journey-enter { display: inline-flex; align-items: center; color: #ffdfa4; }
 .journey-index { list-style: none; padding: 0 var(--gutter); }
 .db-shell .journey-index button {
   display: grid; grid-template-columns: 3.55rem 1fr auto; width: 100%; align-items: center; gap: .85rem;
@@ -111,37 +110,50 @@
 }
 .journey-index .journey-chapter-frame { height: 3.2rem; width: 100%; aspect-ratio: auto; border-radius: .55rem; }
 .journey-index strong { font: 500 1.3rem/1.1 Georgia,serif; }
-.journey-index small { display: block; margin-top: .15rem; }
+.db-shell .journey-index small { display: block; margin-top: .15rem; color: #dbd2df; font-size: .8125rem; }
 .journey-index em { position: static; margin-left: .45rem; vertical-align: middle; }
 .journey-index [aria-pressed=true] strong { color: #ffda97; }
+/* Show Easter alongside the Triduum even with Safari's toolbar on an SE. */
+@container journey-page (max-height: 660px) and (max-width: 679px) {
+  .db-shell .journey-index button {
+    grid-template-columns: 2.5rem 1fr auto;
+    gap: .65rem;
+    padding-block: .36rem;
+  }
+  .journey-index .journey-chapter-frame { height: 2.35rem; }
+  .journey-index strong { font-size: 1.09rem; }
+  .db-shell .journey-index small { line-height: 1.2; margin-top: .1rem; }
+}
 .db-shell .journey-map .journey-destination:has(button) > div { flex: 1 0 7rem; }
 .db-shell .journey-browse summary { border-top: 1px solid var(--map-line); }
-@media (max-width: 359px) {
-  .db-shell .journey-stage .journey-details-link .journey-chapter-frame { display: none; }
-  .journey-trail button[data-stop=christmas] span { right: -1.1rem; }
-}
 .db-shell .journey-mast .journey-year h2 { line-height: 1.15; letter-spacing: 0; }
 .journey-year h2 span { display: block; font-size: .6rem; font-weight: 550; letter-spacing: .01em; color: #ddcde9; }
-.journey-stage .journey-trail button[aria-current] em { top: calc(100% + 2px); bottom: auto; }
-.journey-stage .journey-trail button:is([data-stop=summer],[data-stop=triduum],[data-stop=winter])[aria-current] em {
-  top: auto; bottom: calc(100% + 3px);
+@container route (max-width: 26rem) {
+  .journey-stage .journey-mast { padding-inline: 10px; gap: 4px; }
+  .journey-map-controls { gap: 4px; }
+  .db-shell .journey-stage .journey-mast h1 { font-size: 1.55rem; }
+  .db-shell .journey-stage .journey-switch svg { display: none; }
+  .db-shell .journey-stage :is(.journey-home,.journey-switch) { padding-inline: 7px; justify-content: center; }
+  .journey-year h2 span { display: none; }
 }
-@media (max-width: 359px) {
-  .db-shell .journey-mast .journey-year button { width: 40px; }
-  .journey-map-controls { gap: .22rem; }
+@container route (max-width: 22rem) {
+  .journey-stage .journey-landing { padding: 8px; }
+  .journey-details-link :is(small,.journey-enter) svg { display: none; }
+  .journey-details-link strong { font-size: 1.125rem; }
+  .db-shell .journey-stage .journey-mast h1 { font-size: 1.3rem; }
+  .db-shell .journey-stage :is(.journey-home,.journey-switch) { padding-inline: 3px; font-size: .8rem; }
+  .journey-stage .journey-mast { padding-inline: 7px; }
+  .journey-map-controls { gap: 3px; }
 }
-
 /* A phone switches between map and index. A wide daybook has room for both. */
 .journey-theater[data-list=false] .journey-index { display: none; }
-.journey-trail button[data-stop=summer] span { left: -1.4rem; }
-.journey-trail button[data-stop=autumn] span { right: -2.9rem; }
 .journey-viewport { position: relative; isolation: isolate; }
 .journey-viewport::before {
   content: ''; position: absolute; inset: -2rem; z-index: -1;
-  background: url('/images/pilgrim-year.webp') center / 100% 100%; filter: blur(16px); opacity: .32;
+  background: url('/images/pilgrim-year-800.webp') center / cover; filter: blur(16px); opacity: .32;
 }
 @media (min-width: 680px) {
-  .db-shell .journey-stage .journey-switch { display: none; }
+  .db-shell .journey-stage .journey-mast .journey-switch { display: none; }
   .journey-stage .journey-theater {
     display: grid; grid-template-columns: 55% 45%; align-items: center;
   }
@@ -153,20 +165,12 @@
   .journey-index strong { font-size: 1.16rem; }
 }
 
-/* Keep every stop tappable when enlarged labels would cover each other.
-   The full names and dates stay beside, or immediately below, the painting. */
+/* At large type sizes, keep the season names and dates in one column. */
 .journey-stage { container: route / inline-size; }
 @container route (max-width: 16rem) or ((min-width: 680px) and (max-width: 30rem)) {
-  .journey-trail, .journey-index { counter-reset: stop; }
-  .journey-trail button, .journey-index li { counter-increment: stop; }
-  .journey-stage .journey-trail button[data-stop] span {
-    inset: 2px; display: grid; place-items: center; gap: 0; padding: 0; font-size: 0;
-  }
-  .journey-trail button span::before { content: counter(stop); font: 680 .72rem/1 system-ui; }
-  .journey-trail button span :is(i,em), .journey-index .journey-chapter-frame { display: none; }
+  .journey-index .journey-chapter-frame { display: none; }
   .db-shell .journey-stage .journey-index button { grid-template-columns: 1fr auto; gap: .35rem; }
   .journey-stage .journey-index strong { font-size: 1rem; }
-  .journey-index strong::before { content: counter(stop) ". "; }
   .journey-stage .journey-index small { font-size: .8rem; }
 }
 @container route (max-width: 16rem) {
@@ -174,4 +178,55 @@
   .journey-stage .journey-theater .journey-index { display: grid; order: 1; }
   .journey-stage:has([data-list=false]) .journey-switch { display: none; }
   .journey-stage .journey-landing { flex-wrap: wrap; }
+}
+
+/* The Journey scrollport ends above the dock, even with two rows of tabs.
+   100cqh on the trail measures just that space, including on rotation. */
+main.db-shell[data-view=calendar] {
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: #191a25;
+}
+.db-shell[data-view=calendar] .db-journey {
+  container: journey-page / size;
+  flex: 1;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  overflow-y: auto;
+  scroll-padding-block: 6px;
+}
+.db-shell[data-view=calendar] .db-nav {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: calc(100% + 2 * var(--gutter) - 16px);
+  align-self: center;
+  margin: 6px 0 0;
+  --glass-tint: #ffebc6;
+  background: #2a2938;
+  border-color: #cbb5a747;
+  box-shadow: inset 0 1px 1px #fff5df29;
+}
+.db-shell .db-journey :is(button,summary,input,textarea,a) { scroll-margin-bottom: .5rem; }
+.db-shell .journey-days { grid-template-columns: repeat(auto-fit, minmax(max(44px, 2.9rem),1fr)); }
+.db-shell .journey-map .journey-links button { min-width: 44px; }
+.journey-stage .journey-details-link { overflow-wrap: anywhere; }
+.journey-stage .journey-details-link > span:first-child { min-width: 0; }
+.db-shell .journey-map button.journey-details-link[hidden] { display: none; }
+
+/* Let iOS supply the user's preferred body size, including accessibility sizes. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html:has(.db-shell[data-view=calendar]) { font: -apple-system-body; }
+}
+.db-shell .journey-map .journey-year button { flex-shrink: 0; }
+.journey-map-controls { flex-wrap: wrap; min-width: 0; }
+.journey-stage[data-phase=scene] .journey-paging { flex: 1; }
+.journey-stage[data-phase=scene] .journey-paging button:last-child { overflow-wrap: anywhere; }
+@container route (max-width: 23rem) {
+  .db-shell .journey-stage .journey-landing { flex-wrap: wrap; }
+  .db-shell .journey-stage .journey-details-link { gap: .25rem; }
 }

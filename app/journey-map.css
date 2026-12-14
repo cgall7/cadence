@@ -38,7 +38,14 @@
   position: relative;
   isolation: isolate;
   aspect-ratio: 2 / 3;
-  background: #252235 url('/images/pilgrim-year.webp') center / 100% 100% no-repeat;
+  background: #252235;
+}
+.journey-painting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .journey-trail canvas {
   position: absolute;
@@ -100,9 +107,8 @@
 .journey-chapter-frame[data-art=autumn] { background-image: url('./journey-previews/autumn.webp?inline'); }
 .journey-chapter-frame[data-art=michael] { background-image: url('./journey-previews/michael.webp?inline'); }
 /* Keep the actual landmark in the square map thumbnail and its fallback. */
-.journey-chapter-frame:is([data-art=advent],[data-art=triduum],[data-art=michael]) { --card-focus: 85%; }
-.journey-chapter-frame[data-art=autumn] { --card-focus: 77%; }
-.journey-chapter-frame[data-art=lent] { --card-focus: 66%; }
+.journey-chapter-frame:is([data-art=advent],[data-art=easter]) { --card-focus: 28%; }
+.journey-chapter-frame:is([data-art=christmas],[data-art=lent],[data-art=ordinary-green]) { --card-focus: 78%; }
 .journey-chapter-frame:not(.journey-arrival-print) { background-position: var(--card-focus, 50%) center; }
 .journey-chapter-frame:not(.journey-arrival-print) img { object-position: var(--card-focus, 50%) center; }
 .db-shell .journey-days button {

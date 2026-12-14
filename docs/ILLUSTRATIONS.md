@@ -1,5 +1,7 @@
 # Cadence illustrations
 
+For the Journey overview, arrivals and season cards, see [First Light](JOURNEY_PAINTING.md).
+
 These 23 original illustrations were generated for Cadence in December 2026 using the built-in OpenAI ImageGen tool in text-to-image mode. The prompts below are the generation inputs. The daybook adds all text, controls and animated accents separately.
 
 ## App assets

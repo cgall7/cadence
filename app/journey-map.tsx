@@ -16,6 +16,19 @@ import './journey-stage.css';
 import './journey-release.css';
 
 
+const painting = {
+  src: '/images/pilgrim-year.webp',
+  srcSet: '/images/pilgrim-year-800.webp 800w, /images/pilgrim-year-1440.webp 1440w, /images/pilgrim-year.webp 3000w',
+  sizes: '(min-width: 760px) 418px, (min-width: 680px) 55vw, 100vw',
+};
+
+// Give the first visit a head start without competing with Today's artwork.
+export function preloadJourney() {
+  preload(painting.src, {
+    as: 'image', imageSrcSet: painting.srcSet, imageSizes: painting.sizes, fetchPriority: 'low',
+  });
+}
+
 const weekday = new Intl.DateTimeFormat('en-US', {weekday:'short', timeZone:'UTC'});
 const fullDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const shortDate = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric', timeZone:'UTC'});
@@ -33,6 +46,20 @@ function chapterDates(chapter: Chapter, next: Chapter | undefined, today: string
   const end = next && (chapter.part === 'triduum' || chapter.part === 'lent') ? next.days[0] : lastDay;
   const dateRange = shortDate.format(new Date(firstDay)) + ' – ' + shortDate.format(new Date(end));
   return { dateRange, released: today >= releaseDay, releaseLabel, releaseDay };
+}
+
+function stopName(entry: Chapter) {
+  return entry.part === 'winter' ? 'Ordinary Time after Christmas'
+    : entry.part === 'summer' ? 'Ordinary Time after Pentecost'
+    : entry.part === 'autumn' ? 'Ordinary Time after St. Michael’s Lent' : entry.title;
+}
+
+function Waypoint({ today }: { today: boolean }) {
+  const size = today ? 23 : 14;
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} fill="currentColor">
+    {today && <path d="M4 4l8 5 8-5-5 8 5 8-8-5-8 5 5-8Z" opacity=".7" />}
+    <path d="M12 0C13.4 9.3 14.7 10.6 24 12 14.7 13.4 13.4 14.7 12 24 10.6 14.7 9.3 13.4 0 12 9.3 10.6 10.6 9.3 12 0Z" />
+  </svg>;
 }
 
 function ChapterArt({ art }: { art: Chapter['art'] }) {
@@ -109,6 +136,14 @@ export default function JourneyMap({titleRef, date, today, records, seasonal, di
     } else startTravel();
   }
 
+  function findToday() {
+    indexTrigger.current = false;
+    setList(false);
+    returnToMap(true);
+    onSelect(today);
+    stage.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
   function returnToMap(focusStop = false) {
     trip.current = null;
     focusOnArrival.current = false;
@@ -155,7 +190,7 @@ export default function JourneyMap({titleRef, date, today, records, seasonal, di
       pin?.focus({ preventScroll: true });
       pin?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     }
-  }, [phase, scene, list]);
+  }, [phase, scene, list, date]);
 
   const tally = dayProgress(records, seasonal, date);
   const dayIndex = chapter.days.indexOf(date);
@@ -183,14 +218,16 @@ export default function JourneyMap({titleRef, date, today, records, seasonal, di
           <h1 ref={titleRef} tabIndex={-1}>Journey</h1>
         </div>
         <div className="journey-map-controls">
+          {date !== today && <button type="button" className="journey-home" onClick={findToday}
+            aria-label="Return to today">Today</button>}
           {phase !== 'scene' && <button type="button" className="journey-switch" disabled={phase === 'travel'}
-            aria-label={list ? 'Show map' : 'Show season list'} onClick={() => setList(!list)}>
-            {list ? <MapIcon size={18} /> : <List size={19} />}
+            aria-label={list ? 'Show map' : 'Show season list'} aria-controls="journey-seasons" onClick={() => setList(!list)}>
+            {list ? <MapIcon size={16} /> : <List size={16} />} {list ? 'Map' : 'List'}
           </button>}
           <div className="journey-year">
             <button type="button" aria-label="Previous liturgical year" disabled={year <= 1}
               onClick={() => onSelect(year - 1 === journeyYear(today) ? today : year === 2 ? '0001-01-01' : adventStart(year-2))}><ChevronLeft aria-hidden="true" size={19} /></button>
-            <h2><span>Church year</span>{year}</h2>
+            <h2 aria-label={'Church year ' + year}><span>Church year</span>{year}</h2>
             <button type="button" aria-label="Next liturgical year" disabled={year >= 10000}
               onClick={() => onSelect(year + 1 === journeyYear(today) ? today : adventStart(year))}><ChevronRight aria-hidden="true" size={19} /></button>
           </div>
@@ -200,31 +237,37 @@ export default function JourneyMap({titleRef, date, today, records, seasonal, di
       <div className="journey-surface">
         <div className="journey-theater" data-list={list} ref={viewport} inert={phase === 'scene'}>
           <div id="journey-viewport" className="journey-viewport">
-            <div ref={plane} className="journey-trail" role="group" aria-label="Season stops">
+            <div ref={plane} className="journey-trail" role="group" aria-label="Season stops" aria-describedby="journey-description">
+              <span className="sr-only" id="journey-description">
+                A golden road winds from a snowy Advent chapel to an autumn cathedral by a lake.
+                {currentIndex >= 0 && ' Today is in ' + stopName(chapters[currentIndex]) + '.'}
+              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Local density variants also ship in the offline app. */}
+              <img className="journey-painting" alt="" width="3000" height="4500"
+                {...painting} decoding="sync" fetchPriority="high" />
               <canvas ref={canvas} width={1} height={1} aria-hidden="true" />
               {chapters.map((entry, i) => {
                 const current = i === currentIndex;
-                const name = entry.part === 'winter' ? 'Ordinary Time after Christmas'
-                  : entry.part === 'summer' ? 'Ordinary Time after Pentecost'
-                  : entry.part === 'autumn' ? 'Ordinary Time after St. Michael’s Lent' : entry.title;
+                const name = stopName(entry);
                 const [left, top] = trailStops[entry.position];
                 return <button type="button" key={entry.days[0]}
                   style={{left: left + '%', top: top + '%'}}
                   data-stop={entry.part} aria-pressed={i === index}
                   aria-current={current ? 'location' : undefined}
                   aria-label={name}
+                  aria-describedby={'journey-dates-' + entry.part}
                   onClick={event => visit(i, event.currentTarget)}>
-                  <span aria-hidden="true"><i />{entry.part === 'triduum' ? 'Triduum' : entry.title}{current && <em>Now</em>}</span>
+                  <span aria-hidden="true"><Waypoint today={current} /></span>
                 </button>;
               })}
             </div>
           </div>
-          <ol className="journey-index">{chapters.map((part, i) =>
+          <ol className="journey-index" id="journey-seasons" aria-label="Seasons">{chapters.map((part, i) =>
             <li key={part.days[0]}><button type="button" onClick={e => visit(i, e.currentTarget)}
               aria-pressed={i === index} aria-current={i === currentIndex ? 'location' : undefined}>
               <ChapterArt art={part.art} />
-              <span><strong>{part.title}</strong>{i === currentIndex && <em>Now</em>}
-                <small>{chapterDates(part, chapters[i + 1], today).dateRange}</small></span>
+              <span><strong>{stopName(part)}</strong>{i === currentIndex && <> <em>Now</em></>}
+                <small id={'journey-dates-' + part.part}>{chapterDates(part, chapters[i + 1], today).dateRange}</small></span>
               <ChevronRight size={17} aria-hidden="true" />
             </button></li>
           )}</ol>
@@ -240,8 +283,11 @@ export default function JourneyMap({titleRef, date, today, records, seasonal, di
           <button type="button" aria-label="Next stop" disabled={index === chapters.length - 1} onClick={event => visit(index + 1, event.currentTarget)}><span className="journey-next-name">{phase === 'scene' && chapters[index + 1]?.title}</span><ChevronRight size={19} /></button>
         </div>
         <button type="button" className="journey-details-link" hidden={phase === 'scene'} onClick={event => visit(index, event.currentTarget)}>
-          <ChapterArt key={chapter.art} art={chapter.art} />
-          <span aria-live="polite"><strong>{chapter.title}</strong><small>{date === today ? 'Today' : shortDate.format(new Date(date))} · Day {dayIndex + 1} of {chapter.days.length} <ChevronRight size={13} aria-hidden="true" /></small></span>
+          <span aria-live="polite" aria-atomic="true">
+            <strong>{chapter.title}</strong>
+            <small>{date === today && <><Waypoint today={false} /> Today · </>}{dates.dateRange}</small>
+          </span>
+          <span className="journey-enter">Visit <ChevronRight size={14} aria-hidden="true" /></span>
         </button>
       </div>
     </div>

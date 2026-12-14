@@ -52,6 +52,23 @@ final class DaybookTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Demos"].waitForExistence(timeout: 5))
     }
 
+    func testJourneyReturnToToday() {
+        tap("Journey")
+        // Next year always makes Return to today available, even during Easter.
+        tap("Next liturgical year")
+        tap("Show season list")
+        // The row includes the year's variable dates in its accessibility label.
+        let easter = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label BEGINSWITH %@ AND NOT label BEGINSWITH %@", "Easter ", "Easter Triduum"
+        )).firstMatch
+        XCTAssertTrue(easter.waitForExistence(timeout: 5))
+        easter.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["Back to season list"].waitForExistence(timeout: 5))
+        tap("Return to today")
+        XCTAssertTrue(app.descendants(matching: .any)["Show season list"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["Return to today"].exists)
+    }
+
     func testTrainingAndPrayerVisit() {
         tap("Training")
         let movement = app.descendants(matching: .any)

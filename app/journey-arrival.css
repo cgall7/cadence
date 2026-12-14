@@ -15,7 +15,7 @@
 }
 .journey-arrival-picture {
   position: relative;
-  height: clamp(16rem, min(100cqw, 49svh), 29rem);
+  height: clamp(210px, min(78cqw, 40svh), 320px);
   min-height: 0;
   margin-block-end: -1rem;
   container-type: size;
@@ -89,9 +89,7 @@
 .journey-arrival[data-part=christmas] { --arrival-position: center 73%; }
 .journey-arrival[data-part=autumn] { --arrival-position: center 33%; }
 .journey-arrival-print img[hidden], .journey-arrival-print img[data-loaded=false] { visibility: hidden; }
-.journey-arrival[data-part=christmas] .journey-arrival-print {
-  background-image: url('./journey-previews/arrival-christmas.webp?inline');
-}
+
 .journey-arrival-caption {
   position: relative;
   flex: none;

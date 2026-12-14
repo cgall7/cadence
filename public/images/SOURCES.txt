@@ -21,8 +21,13 @@ Famery Fialiwan — Roasted chicken salad in honey sauce
 https://unsplash.com/photos/fresh-and-vibrant-salad-with-chicken-and-apple-Gh6SP1klqlA
 https://images.unsplash.com/photo-1748982990045-d74bf48ccdcb?auto=format&fit=crop&w=560&h=560&q=88
 
+First Light, December 2026. Original landscape painted in sections with the built-in
+OpenAI ImageGen tool. Generation prompts and export details are in docs/JOURNEY_PAINTING.md.
+pilgrim-year.webp and the 800 and 1440 variants — The road through the Church year.
+pilgrim-{advent,christmas,winter,lent,triduum,easter,summer,michael,autumn}.webp
+— Nine closer views of that same painting.
+
 Original pixel art generated for Cadence with OpenAI ImageGen, December 2026.
-pilgrim-year.webp — The Church year from the Advent chapel to the autumn cathedral.
 magi.webp — The Magi follow the star to Bethlehem.
 risen.webp — Jesus calls Mary Magdalene by name in the garden.
 gifts.webp — The Magi offer gifts to Jesus.
