@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   other: { 'form-app-shell': 'local-v2' },
   appleWebApp: { capable: true, title: 'Cadence', statusBarStyle: 'default' },
-  icons: { icon: '/favicon.svg', apple: '/icon-192.png' },
+  icons: { icon: '/cadence-mark.svg', apple: { url: '/icon-180.png', sizes: '180x180', type: 'image/png' } },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#261d30' };
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="en"><body>{children}</body></html>}

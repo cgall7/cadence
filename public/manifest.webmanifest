@@ -1,5 +1,5 @@
 {
-  "name": "Cadence \u2014 Live the Catholic year",
+  "name": "Cadence — Live the Catholic year",
   "short_name": "Cadence",
   "description": "Live the fasts and feasts of the Catholic year. Cadence gives you a prayer practice and a movement commitment each season to help you grow closer to Christ.",
   "start_url": "/",
@@ -18,6 +18,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "id": "/",
